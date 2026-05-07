@@ -1,0 +1,4596 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Personal Civil">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#1f4e78">
+  <title>Personal Civil — Selección e Ingreso</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --ink: #172033;
+      --muted: #667085;
+      --line: #d9e2ef;
+      --primary: #1f4e78;
+      --primary-dark: #14324d;
+      --primary-soft: #e7f1ff;
+      --ok: #0f766e;
+      --ok-soft: #ccfbf1;
+      --warn: #a16207;
+      --warn-soft: #fff7cc;
+      --danger: #b42318;
+      --danger-soft: #fee4e2;
+      --shadow: 0 14px 35px rgba(21, 35, 60, .08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      padding: calc(22px + env(safe-area-inset-top)) 18px 22px;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 8vw, 40px);
+      letter-spacing: -.02em;
+      line-height: 1.06;
+    }
+
+    header p {
+      margin: 0;
+      color: rgba(255,255,255,.86);
+      font-size: 15px;
+      line-height: 1.45;
+      max-width: 900px;
+    }
+
+    main {
+      width: min(1200px, 100%);
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .notice {
+      background: #fff7cc;
+      border: 1px solid #f3d36b;
+      color: #533f04;
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .notice strong { display: block; margin-bottom: 4px; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat span {
+      color: var(--muted);
+      display: block;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 28px;
+    }
+
+    .toolbar {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    input, select, textarea, button {
+      font: inherit;
+      font-size: 16px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 13px 12px;
+      background: white;
+      color: var(--ink);
+      outline: none;
+    }
+
+    textarea {
+      min-height: 86px;
+      resize: vertical;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(31,78,120,.12);
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 16px;
+      padding: 13px 16px;
+      background: var(--primary);
+      color: white;
+      min-height: 48px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    button.secondary {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid #bfdbfe;
+    }
+
+    button.danger {
+      background: var(--danger);
+    }
+
+    button.warn {
+      background: var(--warn);
+    }
+
+    button.light-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    button:active { transform: scale(.99); }
+
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    th {
+      background: #eef4fb;
+      color: #334155;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 6px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge.activo { background: var(--ok-soft); color: var(--ok); }
+    .badge.baja { background: var(--danger-soft); color: var(--danger); }
+    .badge.licencia { background: var(--warn-soft); color: var(--warn); }
+    .badge.neutro { background: #e5e7eb; color: #374151; }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .actions button {
+      min-height: 40px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      font-size: 13px;
+    }
+
+    .cards {
+      display: none;
+      gap: 12px;
+    }
+
+    .person-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .person-card h3 {
+      margin: 0 0 8px;
+      font-size: 19px;
+      line-height: 1.2;
+    }
+
+    .meta {
+      display: grid;
+      gap: 6px;
+      margin: 10px 0 12px;
+      color: #334155;
+      font-size: 14px;
+      line-height: 1.35;
+    }
+
+    .meta b {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .assist-desc {
+      line-height: 1.45;
+      color: #1e293b;
+    }
+
+    textarea[readonly] {
+      background: #f8fafc;
+      color: #475569;
+    }
+
+    .empty {
+      background: var(--card);
+      border: 1px dashed var(--line);
+      border-radius: var(--radius);
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--muted);
+      box-shadow: var(--shadow);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, .56);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 0;
+    }
+
+    .modal.open { display: flex; }
+
+    .modal-panel {
+      width: min(980px, 100%);
+      max-height: calc(100vh - env(safe-area-inset-top) - 18px);
+      overflow: auto;
+      background: white;
+      border-radius: 24px 24px 0 0;
+      padding: 16px;
+      box-shadow: 0 -16px 50px rgba(0,0,0,.22);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.15;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .form-grid .full { grid-column: 1 / -1; }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .modal-actions {
+      position: sticky;
+      bottom: -16px;
+      background: white;
+      padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-top: 1px solid var(--line);
+      margin-top: 14px;
+    }
+
+    .small-note {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 10px;
+      line-height: 1.4;
+    }
+
+    .status-line {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 760px) {
+      main { padding: 12px; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .filters { grid-template-columns: 1fr; }
+      .table-wrap { display: none; }
+      .cards { display: grid; }
+      .form-grid { grid-template-columns: 1fr; }
+      button { width: 100%; }
+      .actions button { width: auto; flex: 1; min-width: 120px; }
+      .modal-panel { max-height: 94vh; }
+    }
+
+    @media print {
+      header, .toolbar, .notice, .actions, .modal { display: none !important; }
+      main { width: 100%; padding: 0; }
+      .table-wrap { display: block; box-shadow: none; border: 0; }
+      .cards { display: none; }
+      body { background: white; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Personal Civil — Selección e Ingreso</h1>
+    <p>Versión editable para iPhone. El listado del Excel ya está incorporado; no necesitás cargar ni recargar archivo para usarlo.</p>
+  </header>
+
+  <main>
+    <section class="notice">
+      <strong>Uso en iPhone</strong>
+      Abrilo con Safari, no desde la vista previa de Archivos. El Excel ya está incorporado; podés agregar, editar, cargar horarios por día, dar bajas y descargar un Excel actualizado.
+    </section>
+
+    <section class="stats" aria-label="Resumen">
+      <div class="stat"><span>Total</span><strong id="statTotal">58</strong></div>
+      <div class="stat"><span>Activos</span><strong id="statActivos">56</strong></div>
+      <div class="stat"><span>Bajas</span><strong id="statBajas">1</strong></div>
+      <div class="stat"><span>Licencias</span><strong id="statLicencias">1</strong></div>
+    </section>
+
+    <section class="toolbar">
+      <div class="filters">
+        <input id="searchInput" type="search" placeholder="Buscar por apellido, nombre, DNI, área u oficina">
+        <select id="estadoFilter" aria-label="Filtrar por estado">
+          <option value="">Todos los estados</option>
+          <option value="Activo">Activo</option>
+          <option value="Baja">Baja</option>
+          <option value="Licencia">Licencia</option>
+        </select>
+        <select id="areaFilter" aria-label="Filtrar por área">
+          <option value="">Todas las áreas</option>
+        </select>
+      </div>
+
+      <div class="button-row">
+        <button id="addBtn">+ Agregar persona</button>
+        <button class="secondary" id="exportBtn">Descargar Excel actualizado</button>
+        <button class="secondary" id="printBtn">Imprimir / PDF</button>
+        <button class="light-danger" id="resetBtn">Restaurar Excel incorporado</button>
+      </div>
+
+      <div class="status-line" id="statusLine"></div>
+      <div class="small-note">
+        Base incorporada: 58 registros, incluye FERRO MARTINEZ DANTE RAMIRO. Ahora muestra descripción con veces por semana y horario. Generado el 07/05/2026.
+      </div>
+    </section>
+
+    <section class="table-wrap" aria-label="Tabla de personal">
+      <table>
+        <thead>
+          <tr>
+            <th>Estado</th>
+            <th>Apellido y nombre</th>
+            <th>DNI</th>
+            <th>Área / Oficina</th>
+            <th>Jerarquía</th>
+            <th>Descripción</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>ZARATE YAMILA</strong></td>
+          <td>33782681</td>
+          <td>
+            <strong>Coord. Administrativa y Procesos Internos</strong><br>
+            <span>Oficina de Coordinación Administrativa</span>
+          </td>
+          <td>H</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 07:00 a 14:00 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="33782681">Editar</button>
+            <button class="warn" data-action="baja" data-id="33782681">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>REYNOSO VERONICA</strong></td>
+          <td>32465818</td>
+          <td>
+            <strong>Coord. Administrativa y Procesos Internos</strong><br>
+            <span>Oficina de Coordinación Administrativa</span>
+          </td>
+          <td>G</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 07:00 a 14:00 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="32465818">Editar</button>
+            <button class="warn" data-action="baja" data-id="32465818">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>GRAZIDE JAVIER</strong></td>
+          <td>30491906</td>
+          <td>
+            <strong>Coord. Administrativa y Procesos Internos</strong><br>
+            <span>Oficina de Coordinación Administrativa</span>
+          </td>
+          <td>I</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 07:00 a 14:00 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="30491906">Editar</button>
+            <button class="warn" data-action="baja" data-id="30491906">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>LOPEZ MAIRA</strong></td>
+          <td>41106943</td>
+          <td>
+            <strong>Coord. Administrativa y Procesos Internos</strong><br>
+            <span>Oficina de Coordinación Administrativa</span>
+          </td>
+          <td>I</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 10:00 A 17:00.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="41106943">Editar</button>
+            <button class="warn" data-action="baja" data-id="41106943">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>RODRIGUEZ CLAUDIO</strong></td>
+          <td>22098899</td>
+          <td>
+            <strong>Coord. Administrativa y Procesos Internos</strong><br>
+            <span>Oficina de Coordinación Administrativa</span>
+          </td>
+          <td>E</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 07:00 a 14:00 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="22098899">Editar</button>
+            <button class="warn" data-action="baja" data-id="22098899">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>GRAJEDA VERA PRISCILA NAHIR</strong></td>
+          <td>45543931</td>
+          <td>
+            <strong>Coord. Administrativa y Procesos Internos</strong><br>
+            <span>Oficina de Coordinación Administrativa</span>
+          </td>
+          <td>ISSP-5</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horarios: Lunes: 07:00 A 15 Hs; Martes: 07:00 A 15:00 Hs; Miércoles: 07:00 A 15:00 Hs; Jueves: 07:00 A 15:00 Hs; Viernes: 07:00 A 15:00 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="45543931">Editar</button>
+            <button class="warn" data-action="baja" data-id="45543931">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>ARESO MIRANDA AILEN</strong></td>
+          <td>35025367</td>
+          <td>
+            <strong>Coord. Administrativa y Procesos Internos</strong><br>
+            <span>Oficina de Coordinación Administrativa</span>
+          </td>
+          <td>SENIOR D</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 09:00 A 17:00 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="35025367">Editar</button>
+            <button class="warn" data-action="baja" data-id="35025367">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge baja">Baja</span></td>
+          <td><strong>REISZ ANA KARINA</strong></td>
+          <td>22311341</td>
+          <td>
+            <strong>Coord. Administrativa y Procesos Internos</strong><br>
+            <span>Oficina de Coordinación Administrativa-Archivo</span>
+          </td>
+          <td>E</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="22311341">Editar</button>
+            <button class="secondary" data-action="activate" data-id="22311341">Reactivar</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>CRIADO ELENA</strong></td>
+          <td>24344687</td>
+          <td>
+            <strong>Coord. Administrativa y Procesos Internos</strong><br>
+            <span>Oficina de Coordinación Administrativa-Archivo</span>
+          </td>
+          <td>H</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 07:30 a 14:30 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="24344687">Editar</button>
+            <button class="warn" data-action="baja" data-id="24344687">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>MUNILLA JORGE</strong></td>
+          <td>10924166</td>
+          <td>
+            <strong>Coord. Administrativa y Procesos Internos</strong><br>
+            <span>Oficina de Control de Gestión y Procesos Internos</span>
+          </td>
+          <td>E</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horarios: Lunes: 07:00 a 14:00 Hs; Martes: 06:30 a 14:30 Hs; Miércoles: 06:30 a 14:30 Hs; Jueves: 06:30 a 14:30 Hs; Viernes: 06:30 a 14:30 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="10924166">Editar</button>
+            <button class="warn" data-action="baja" data-id="10924166">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>LARRECHART JORGE</strong></td>
+          <td>20070158</td>
+          <td>
+            <strong>Coord. Administrativa y Procesos Internos</strong><br>
+            <span>Oficina de Control de Gestión y Procesos Internos</span>
+          </td>
+          <td>AUXILIAR ISSP</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 07:00 A 15:00 Hs..</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="20070158">Editar</button>
+            <button class="warn" data-action="baja" data-id="20070158">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>GIORDANO HORACIO</strong></td>
+          <td>16068163</td>
+          <td>
+            <strong>Coord. Administrativa y Procesos Internos</strong><br>
+            <span>Oficina de Control de Gestión y Procesos Internos</span>
+          </td>
+          <td>F</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="16068163">Editar</button>
+            <button class="warn" data-action="baja" data-id="16068163">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>GIL GUSTAVO</strong></td>
+          <td>14971294</td>
+          <td>
+            <strong>Coord. Administrativa y Procesos Internos</strong><br>
+            <span>Oficina de Control de Gestión y Procesos Internos</span>
+          </td>
+          <td>D</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 07:30 a 14:30 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="14971294">Editar</button>
+            <button class="warn" data-action="baja" data-id="14971294">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>CHIARI DIEGO ESTANISLAO</strong></td>
+          <td>21963693</td>
+          <td>
+            <strong>Coord. Administrativa y Procesos Internos</strong><br>
+            <span>Oficina de Control de Gestión y Procesos Internos</span>
+          </td>
+          <td>D</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 10:00 a 17:00 HS.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="21963693">Editar</button>
+            <button class="warn" data-action="baja" data-id="21963693">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge licencia">Licencia</span></td>
+          <td><strong>CHIARO GABRIEL</strong></td>
+          <td>42644029</td>
+          <td>
+            <strong>Gerencia / Coordinación General</strong><br>
+            <span>Gerencia-Coordinación General</span>
+          </td>
+          <td>ISSP-3</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 09:00 A 17:00.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="42644029">Editar</button>
+            <button class="warn" data-action="baja" data-id="42644029">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>GONZALEZ PATRICIA</strong></td>
+          <td>38421465</td>
+          <td>
+            <strong>Gerencia / Coordinación General</strong><br>
+            <span>Gerencia-Coordinación General</span>
+          </td>
+          <td>ISSP-1</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 09:00 A 17:00.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="38421465">Editar</button>
+            <button class="warn" data-action="baja" data-id="38421465">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>FERREYRA PAMELA</strong></td>
+          <td>35270074</td>
+          <td>
+            <strong>Gerencia / Coordinación General</strong><br>
+            <span>Gerencia-Coordinación General</span>
+          </td>
+          <td>SENIOR E</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 09:00 A 17:00.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="35270074">Editar</button>
+            <button class="warn" data-action="baja" data-id="35270074">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>MILEI VANESA</strong></td>
+          <td>23068367</td>
+          <td>
+            <strong>Gerencia / Coordinación General</strong><br>
+            <span>Gerencia-Coordinación General</span>
+          </td>
+          <td>ISSP</td>
+          <td class="assist-desc">Sin días ni horario cargados.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="23068367">Editar</button>
+            <button class="warn" data-action="baja" data-id="23068367">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>PRIMO NATALIA</strong></td>
+          <td>23277761</td>
+          <td>
+            <strong>Gerencia / Coordinación General</strong><br>
+            <span>Gerencia-Coordinación General</span>
+          </td>
+          <td>SENIOR B</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 09:00 A 17:00.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="23277761">Editar</button>
+            <button class="warn" data-action="baja" data-id="23277761">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>GALVES MARTIN</strong></td>
+          <td>27311352</td>
+          <td>
+            <strong>Gerencia / Coordinación General</strong><br>
+            <span>Gerencia-Coordinación General</span>
+          </td>
+          <td>SENIOR B</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 09:00 A 17:00.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="2731135">Editar</button>
+            <button class="warn" data-action="baja" data-id="2731135">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>AYALA PABLO</strong></td>
+          <td>22432058</td>
+          <td>
+            <strong>Coordinación Médica</strong><br>
+            <span>Oficina de Coordinación Médica</span>
+          </td>
+          <td>E</td>
+          <td class="assist-desc">Viene 3 veces por semana. Horario: 08:00 a 18:00 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="22432058">Editar</button>
+            <button class="warn" data-action="baja" data-id="22432058">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>SILVA ROJAS HILMAR CHIQUINQUIRA</strong></td>
+          <td>96086126</td>
+          <td>
+            <strong>Coordinación Médica</strong><br>
+            <span>Oficina de Coordinación Médica</span>
+          </td>
+          <td>Dienst</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="96086126">Editar</button>
+            <button class="warn" data-action="baja" data-id="96086126">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>DEGGELLER YANINA MICAELA</strong></td>
+          <td>39915128</td>
+          <td>
+            <strong>Coordinación Médica</strong><br>
+            <span>Oficina de Coordinación Médica</span>
+          </td>
+          <td>Dienst</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="39915128">Editar</button>
+            <button class="warn" data-action="baja" data-id="39915128">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>GONZALEZ MARIELA</strong></td>
+          <td>18366719</td>
+          <td>
+            <strong>Coordinación Médica</strong><br>
+            <span>Oficina de Coordinación Médica-Odontologia</span>
+          </td>
+          <td>C</td>
+          <td class="assist-desc">Viene 2 veces por semana. Horario: 08:00 a 17:00 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="18366719">Editar</button>
+            <button class="warn" data-action="baja" data-id="18366719">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>BORDENAVE WANDA GIORGINA</strong></td>
+          <td>33338695</td>
+          <td>
+            <strong>Coordinación Médica</strong><br>
+            <span>Oficina de Coordinación Médica-Odontologia</span>
+          </td>
+          <td>I</td>
+          <td class="assist-desc">Viene 2 veces por semana. Horario: 08:00 A 15:00.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="33338695">Editar</button>
+            <button class="warn" data-action="baja" data-id="33338695">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>LIC. LARTIGUE MARIA JIMENA</strong></td>
+          <td>24687133</td>
+          <td>
+            <strong>Coordinación Psicológica</strong><br>
+            <span>Oficina de Coordinación Psicológica</span>
+          </td>
+          <td>AUXILIAR B</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="24687133">Editar</button>
+            <button class="warn" data-action="baja" data-id="24687133">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>LIC. CAVALLARO VIRGINIA VERONA</strong></td>
+          <td>29119480</td>
+          <td>
+            <strong>Coordinación Psicológica</strong><br>
+            <span>Oficina de Coordinación Psicológica</span>
+          </td>
+          <td>AUXILIAR C</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="29119480">Editar</button>
+            <button class="warn" data-action="baja" data-id="29119480">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>LIC. STOCCO KARINA JUDITH</strong></td>
+          <td>20729699</td>
+          <td>
+            <strong>Coordinación Psicológica</strong><br>
+            <span>Oficina de Coordinación Psicológica</span>
+          </td>
+          <td>AUXILIAR C</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="20729699">Editar</button>
+            <button class="warn" data-action="baja" data-id="20729699">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>LIC. DAVILA FEDRA ROMINA LETICIA</strong></td>
+          <td>22057490</td>
+          <td>
+            <strong>Coordinación Psicológica</strong><br>
+            <span>Oficina de Coordinación Psicológica</span>
+          </td>
+          <td>AUXILIAR D</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="22057490">Editar</button>
+            <button class="warn" data-action="baja" data-id="22057490">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>LIC. LAMARCA SILVIA ESTELA</strong></td>
+          <td>6384208</td>
+          <td>
+            <strong>Coordinación Psicológica</strong><br>
+            <span>Oficina de Coordinación Psicológica</span>
+          </td>
+          <td>AUXILIAR D</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="6384208">Editar</button>
+            <button class="warn" data-action="baja" data-id="6384208">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>LIC.  GARCIA CAROLA INES</strong></td>
+          <td>21763361</td>
+          <td>
+            <strong>Coordinación Psicológica</strong><br>
+            <span>Oficina de Coordinación Psicológica</span>
+          </td>
+          <td>AUXILIAR E</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="21763361">Editar</button>
+            <button class="warn" data-action="baja" data-id="21763361">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>LIC. BARRIENTOS ALEJANDRO</strong></td>
+          <td>23475275</td>
+          <td>
+            <strong>Coordinación Psicológica</strong><br>
+            <span>Oficina de Coordinación Psicológica</span>
+          </td>
+          <td>AUXILIAR E</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="23475275">Editar</button>
+            <button class="warn" data-action="baja" data-id="23475275">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>LIC. LORENZO JESSICA ILEANA</strong></td>
+          <td>37426919</td>
+          <td>
+            <strong>Coordinación Psicológica</strong><br>
+            <span>Oficina de Coordinación Psicológica</span>
+          </td>
+          <td>AUXILIAR E</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="37426919">Editar</button>
+            <button class="warn" data-action="baja" data-id="37426919">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>LIC. MANZANEL JULIETA</strong></td>
+          <td>35054488</td>
+          <td>
+            <strong>Coordinación Psicológica</strong><br>
+            <span>Oficina de Coordinación Psicológica</span>
+          </td>
+          <td>CONTRATADO</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="35054488">Editar</button>
+            <button class="warn" data-action="baja" data-id="35054488">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>LIC. FERNANDES MARIA PILAR</strong></td>
+          <td>36728995</td>
+          <td>
+            <strong>Coordinación Psicológica</strong><br>
+            <span>Oficina de Coordinación Psicológica</span>
+          </td>
+          <td>CONTRATADO DIENST</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 09:00 a 16:00 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="36728995">Editar</button>
+            <button class="warn" data-action="baja" data-id="36728995">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>LIC. LAMACCHIA CAMILA</strong></td>
+          <td>29799216</td>
+          <td>
+            <strong>Coordinación Psicológica</strong><br>
+            <span>Oficina de Coordinación Psicológica</span>
+          </td>
+          <td>CONTRATADO DIENST</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="29799216">Editar</button>
+            <button class="warn" data-action="baja" data-id="29799216">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>LIC. PAPALEO LUCIANA KARIN</strong></td>
+          <td>21138602</td>
+          <td>
+            <strong>Coordinación Psicológica</strong><br>
+            <span>Oficina de Coordinación Psicológica</span>
+          </td>
+          <td>CONTRATADO DIENST</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="21138602">Editar</button>
+            <button class="warn" data-action="baja" data-id="21138602">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>LIC. FERNANDEZ ROCIO</strong></td>
+          <td>27215837</td>
+          <td>
+            <strong>Coordinación Psicológica</strong><br>
+            <span>Oficina de Coordinación Psicológica</span>
+          </td>
+          <td>PLANTA PERMANENTE ISSP</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="27215837">Editar</button>
+            <button class="warn" data-action="baja" data-id="27215837">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>LIC. STAIANO IRENE MARIA</strong></td>
+          <td>29319955</td>
+          <td>
+            <strong>Coordinación Psicológica</strong><br>
+            <span>Oficina de Coordinación Psicológica</span>
+          </td>
+          <td>PLANTA TRANSITORIA GCBC</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="29319955">Editar</button>
+            <button class="warn" data-action="baja" data-id="29319955">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>FALCONE VIVIANA CARMEN</strong></td>
+          <td>16870002</td>
+          <td>
+            <strong>Coordinación Psicológica</strong><br>
+            <span>Oficina de Coordinación Psicológica</span>
+          </td>
+          <td>AUXILIAR G</td>
+          <td class="assist-desc">Viene 2 veces por semana. Horario: 08:00 a 15:00 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="16870002">Editar</button>
+            <button class="warn" data-action="baja" data-id="16870002">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>IRIART MARTA NELLY</strong></td>
+          <td>12514106</td>
+          <td>
+            <strong>Coordinación Psicológica</strong><br>
+            <span>Oficina de Coordinación Psicológica</span>
+          </td>
+          <td>AUXILIAR G</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="12514106">Editar</button>
+            <button class="warn" data-action="baja" data-id="12514106">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>ARCE MICAELA NAHIR</strong></td>
+          <td>36616374</td>
+          <td>
+            <strong>Coordinación Psicológica</strong><br>
+            <span>Oficina de Coordinación Psicológica</span>
+          </td>
+          <td>AUXILIAR H</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="36616374">Editar</button>
+            <button class="warn" data-action="baja" data-id="36616374">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>MONZON ALEJANDRO MATIAS</strong></td>
+          <td>34551640</td>
+          <td>
+            <strong>Coordinación Psicológica</strong><br>
+            <span>Oficina de Coordinación Psicológica</span>
+          </td>
+          <td>AUXILIAR I</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="34551640">Editar</button>
+            <button class="warn" data-action="baja" data-id="34551640">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>RUBINETTO FABRICIO</strong></td>
+          <td>25482244</td>
+          <td>
+            <strong>Evaluación Física</strong><br>
+            <span>Oficina de Evaluación Física</span>
+          </td>
+          <td>E</td>
+          <td class="assist-desc">Viene 3 veces por semana. Horario: 14:00 a 18:00 HS.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="25482244">Editar</button>
+            <button class="warn" data-action="baja" data-id="25482244">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>FRANINI SOLANGE</strong></td>
+          <td>22151634</td>
+          <td>
+            <strong>Evaluación Física</strong><br>
+            <span>Oficina de Evaluación Física</span>
+          </td>
+          <td>D</td>
+          <td class="assist-desc">Viene 3 veces por semana. Horarios: Lunes: 08:00 a 17:00 Hs; Martes: 07:00 a 14:00 HS; Jueves: 14:00 a 18:00 HS.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="22151634">Editar</button>
+            <button class="warn" data-action="baja" data-id="22151634">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>SPERANZA FERNANDO</strong></td>
+          <td>40097054</td>
+          <td>
+            <strong>Evaluación Física</strong><br>
+            <span>Oficina de Evaluación Física</span>
+          </td>
+          <td>J</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 07:00 a 14:00 HS.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="40097054">Editar</button>
+            <button class="warn" data-action="baja" data-id="40097054">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>OLGIATI ARIEL</strong></td>
+          <td>25060650</td>
+          <td>
+            <strong>Evaluación Física</strong><br>
+            <span>Oficina de Evaluación Física</span>
+          </td>
+          <td>ISSP-2</td>
+          <td class="assist-desc">Sin días ni horario cargados.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="25060650">Editar</button>
+            <button class="warn" data-action="baja" data-id="25060650">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>GONZALEZ RUIZ RODRIGO</strong></td>
+          <td>38130323</td>
+          <td>
+            <strong>Evaluación Física</strong><br>
+            <span>Oficina de Evaluación Física</span>
+          </td>
+          <td>ISSP-2</td>
+          <td class="assist-desc">Sin días ni horario cargados.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="38130323">Editar</button>
+            <button class="warn" data-action="baja" data-id="38130323">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>PEDACE DANIELA EMMA</strong></td>
+          <td>18563811</td>
+          <td>
+            <strong>Legajos y Documentación</strong><br>
+            <span>Oficina de Legajos y Documentación</span>
+          </td>
+          <td>D</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 10:00 a 17:00 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="18563811">Editar</button>
+            <button class="warn" data-action="baja" data-id="18563811">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>GIL GABRIEL</strong></td>
+          <td>33840622</td>
+          <td>
+            <strong>Legajos y Documentación</strong><br>
+            <span>Oficina de Legajos y Documentación</span>
+          </td>
+          <td>G</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 07:30 a 14:30 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="33840622">Editar</button>
+            <button class="warn" data-action="baja" data-id="33840622">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>PEDACE JONATHAN</strong></td>
+          <td>41231360</td>
+          <td>
+            <strong>Legajos y Documentación</strong><br>
+            <span>Oficina de Legajos y Documentación</span>
+          </td>
+          <td>J</td>
+          <td class="assist-desc">Sin días ni horario cargados.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="41231360">Editar</button>
+            <button class="warn" data-action="baja" data-id="41231360">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>ROBLES PAULO</strong></td>
+          <td>34748013</td>
+          <td>
+            <strong>Legajos y Documentación</strong><br>
+            <span>Oficina de Legajos y Documentación</span>
+          </td>
+          <td>G</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="34748013">Editar</button>
+            <button class="warn" data-action="baja" data-id="34748013">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>BRASILE MARIA BELEN</strong></td>
+          <td>29331842</td>
+          <td>
+            <strong>Legajos y Documentación</strong><br>
+            <span>Oficina de Legajos y Documentación</span>
+          </td>
+          <td>G</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="29331842">Editar</button>
+            <button class="warn" data-action="baja" data-id="29331842">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>AYRES JOSE</strong></td>
+          <td>35274054</td>
+          <td>
+            <strong>Legajos y Documentación</strong><br>
+            <span>Oficina de Legajos y Documentación</span>
+          </td>
+          <td>J</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="35274054">Editar</button>
+            <button class="warn" data-action="baja" data-id="35274054">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>SABATINI BARTRA GABRIELA BELEN</strong></td>
+          <td>92031491</td>
+          <td>
+            <strong>Legajos y Documentación</strong><br>
+            <span>Oficina de Legajos y Documentación</span>
+          </td>
+          <td>AUXILIAR ISSP-2</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 07:00 A 15:00 Hs..</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="92031491">Editar</button>
+            <button class="warn" data-action="baja" data-id="92031491">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>ROCA MARCELO</strong></td>
+          <td>35219482</td>
+          <td>
+            <strong>Legajos y Documentación</strong><br>
+            <span>Oficina de Legajos y Documentación</span>
+          </td>
+          <td>H</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 10:00 a 17:00 HS.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="35219482">Editar</button>
+            <button class="warn" data-action="baja" data-id="35219482">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>SAVARINO BARBARA LUCIA</strong></td>
+          <td>34548029</td>
+          <td>
+            <strong>Legajos y Documentación</strong><br>
+            <span>Oficina de Legajos y Documentación</span>
+          </td>
+          <td>G</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 09:00 a 16:00 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="34548029">Editar</button>
+            <button class="warn" data-action="baja" data-id="34548029">Baja</button>
+          </div></td>
+        </tr>
+        <tr>
+          <td><span class="badge activo">Activo</span></td>
+          <td><strong>FERRO MARTINEZ DANTE RAMIRO</strong></td>
+          <td>48044392</td>
+          <td>
+            <strong>Coord. Administrativa y Procesos Internos</strong><br>
+            <span>Oficina de Coordinación Administrativa</span>
+          </td>
+          <td>ISSP-5</td>
+          <td class="assist-desc">Viene 5 veces por semana. Horario: 07:00 a 15:00 Hs.</td>
+          <td><div class="actions">
+            <button data-action="edit" data-id="48044392">Editar</button>
+            <button class="warn" data-action="baja" data-id="48044392">Baja</button>
+          </div></td>
+        </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="cards" id="cards" aria-label="Personal en tarjetas">
+      <article class="person-card">
+          <h3>ZARATE YAMILA</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 33782681</div>
+            <div><b>Área:</b> Coord. Administrativa y Procesos Internos</div>
+            <div><b>Oficina:</b> Oficina de Coordinación Administrativa</div>
+            <div><b>Jerarquía:</b> H</div>
+            <div><b>Horario:</b> 07:00 a 14:00 Hs</div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="33782681">Editar</button>
+            <button class="warn" data-action="baja" data-id="33782681">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>REYNOSO VERONICA</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 32465818</div>
+            <div><b>Área:</b> Coord. Administrativa y Procesos Internos</div>
+            <div><b>Oficina:</b> Oficina de Coordinación Administrativa</div>
+            <div><b>Jerarquía:</b> G</div>
+            <div><b>Horario:</b> 07:00 a 14:00 Hs</div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="32465818">Editar</button>
+            <button class="warn" data-action="baja" data-id="32465818">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>GRAZIDE JAVIER</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 30491906</div>
+            <div><b>Área:</b> Coord. Administrativa y Procesos Internos</div>
+            <div><b>Oficina:</b> Oficina de Coordinación Administrativa</div>
+            <div><b>Jerarquía:</b> I</div>
+            <div><b>Horario:</b> 07:00 a 14:00 Hs</div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="30491906">Editar</button>
+            <button class="warn" data-action="baja" data-id="30491906">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>LOPEZ MAIRA</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 41106943</div>
+            <div><b>Área:</b> Coord. Administrativa y Procesos Internos</div>
+            <div><b>Oficina:</b> Oficina de Coordinación Administrativa</div>
+            <div><b>Jerarquía:</b> I</div>
+            <div><b>Horario:</b> 10:00 A 17:00</div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="41106943">Editar</button>
+            <button class="warn" data-action="baja" data-id="41106943">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>RODRIGUEZ CLAUDIO</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 22098899</div>
+            <div><b>Área:</b> Coord. Administrativa y Procesos Internos</div>
+            <div><b>Oficina:</b> Oficina de Coordinación Administrativa</div>
+            <div><b>Jerarquía:</b> E</div>
+            <div><b>Horario:</b> 07:00 a 14:00 Hs</div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="22098899">Editar</button>
+            <button class="warn" data-action="baja" data-id="22098899">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>GRAJEDA VERA PRISCILA NAHIR</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 45543931</div>
+            <div><b>Área:</b> Coord. Administrativa y Procesos Internos</div>
+            <div><b>Oficina:</b> Oficina de Coordinación Administrativa</div>
+            <div><b>Jerarquía:</b> ISSP-5</div>
+            <div><b>Horario:</b> 07:00 A 15 Hs</div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="45543931">Editar</button>
+            <button class="warn" data-action="baja" data-id="45543931">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>ARESO MIRANDA AILEN</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 35025367</div>
+            <div><b>Área:</b> Coord. Administrativa y Procesos Internos</div>
+            <div><b>Oficina:</b> Oficina de Coordinación Administrativa</div>
+            <div><b>Jerarquía:</b> SENIOR D</div>
+            <div><b>Horario:</b> 09:00 A 17:00 Hs</div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="35025367">Editar</button>
+            <button class="warn" data-action="baja" data-id="35025367">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>REISZ ANA KARINA</h3>
+          <span class="badge baja">Baja</span>
+          <div class="meta">
+            <div><b>DNI:</b> 22311341</div>
+            <div><b>Área:</b> Coord. Administrativa y Procesos Internos</div>
+            <div><b>Oficina:</b> Oficina de Coordinación Administrativa-Archivo</div>
+            <div><b>Jerarquía:</b> E</div>
+            <div><b>Horario:</b> 08:00 a 15:00 Hs</div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="22311341">Editar</button>
+            <button class="secondary" data-action="activate" data-id="22311341">Reactivar</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>CRIADO ELENA</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 24344687</div>
+            <div><b>Área:</b> Coord. Administrativa y Procesos Internos</div>
+            <div><b>Oficina:</b> Oficina de Coordinación Administrativa-Archivo</div>
+            <div><b>Jerarquía:</b> H</div>
+            <div><b>Horario:</b> 07:30 a 14:30 Hs</div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="24344687">Editar</button>
+            <button class="warn" data-action="baja" data-id="24344687">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>MUNILLA JORGE</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 10924166</div>
+            <div><b>Área:</b> Coord. Administrativa y Procesos Internos</div>
+            <div><b>Oficina:</b> Oficina de Control de Gestión y Procesos Internos</div>
+            <div><b>Jerarquía:</b> E</div>
+            <div><b>Horario:</b> 07:00 a 14:00 Hs</div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="10924166">Editar</button>
+            <button class="warn" data-action="baja" data-id="10924166">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>LARRECHART JORGE</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 20070158</div>
+            <div><b>Área:</b> Coord. Administrativa y Procesos Internos</div>
+            <div><b>Oficina:</b> Oficina de Control de Gestión y Procesos Internos</div>
+            <div><b>Jerarquía:</b> AUXILIAR ISSP</div>
+            <div><b>Horario:</b> 07:00 A 15:00 Hs.</div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="20070158">Editar</button>
+            <button class="warn" data-action="baja" data-id="20070158">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>GIORDANO HORACIO</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 16068163</div>
+            <div><b>Área:</b> Coord. Administrativa y Procesos Internos</div>
+            <div><b>Oficina:</b> Oficina de Control de Gestión y Procesos Internos</div>
+            <div><b>Jerarquía:</b> F</div>
+            <div><b>Horario:</b> 08:00 a 15:00 Hs</div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="16068163">Editar</button>
+            <button class="warn" data-action="baja" data-id="16068163">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>GIL GUSTAVO</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 14971294</div>
+            <div><b>Área:</b> Coord. Administrativa y Procesos Internos</div>
+            <div><b>Oficina:</b> Oficina de Control de Gestión y Procesos Internos</div>
+            <div><b>Jerarquía:</b> D</div>
+            <div><b>Horario:</b> 07:30 a 14:30 Hs</div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="14971294">Editar</button>
+            <button class="warn" data-action="baja" data-id="14971294">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>CHIARI DIEGO ESTANISLAO</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 21963693</div>
+            <div><b>Área:</b> Coord. Administrativa y Procesos Internos</div>
+            <div><b>Oficina:</b> Oficina de Control de Gestión y Procesos Internos</div>
+            <div><b>Jerarquía:</b> D</div>
+            <div><b>Horario:</b> 10:00 a 17:00 HS</div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="21963693">Editar</button>
+            <button class="warn" data-action="baja" data-id="21963693">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>CHIARO GABRIEL</h3>
+          <span class="badge licencia">Licencia</span>
+          <div class="meta">
+            <div><b>DNI:</b> 42644029</div>
+            <div><b>Área:</b> Gerencia / Coordinación General</div>
+            <div><b>Oficina:</b> Gerencia-Coordinación General</div>
+            <div><b>Jerarquía:</b> ISSP-3</div>
+            <div><b>Horario:</b> 09:00 A 17:00</div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="42644029">Editar</button>
+            <button class="warn" data-action="baja" data-id="42644029">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>GONZALEZ PATRICIA</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 38421465</div>
+            <div><b>Área:</b> Gerencia / Coordinación General</div>
+            <div><b>Oficina:</b> Gerencia-Coordinación General</div>
+            <div><b>Jerarquía:</b> ISSP-1</div>
+            <div><b>Horario:</b> 09:00 A 17:00</div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="38421465">Editar</button>
+            <button class="warn" data-action="baja" data-id="38421465">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>FERREYRA PAMELA</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 35270074</div>
+            <div><b>Área:</b> Gerencia / Coordinación General</div>
+            <div><b>Oficina:</b> Gerencia-Coordinación General</div>
+            <div><b>Jerarquía:</b> SENIOR E</div>
+            <div><b>Horario:</b> 09:00 A 17:00</div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="35270074">Editar</button>
+            <button class="warn" data-action="baja" data-id="35270074">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>MILEI VANESA</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 23068367</div>
+            <div><b>Área:</b> Gerencia / Coordinación General</div>
+            <div><b>Oficina:</b> Gerencia-Coordinación General</div>
+            <div><b>Jerarquía:</b> ISSP</div>
+            <div><b>Horario:</b> </div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="23068367">Editar</button>
+            <button class="warn" data-action="baja" data-id="23068367">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>PRIMO NATALIA</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 23277761</div>
+            <div><b>Área:</b> Gerencia / Coordinación General</div>
+            <div><b>Oficina:</b> Gerencia-Coordinación General</div>
+            <div><b>Jerarquía:</b> SENIOR B</div>
+            <div><b>Horario:</b> 09:00 A 17:00</div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="23277761">Editar</button>
+            <button class="warn" data-action="baja" data-id="23277761">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>GALVES MARTIN</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 27311352</div>
+            <div><b>Área:</b> Gerencia / Coordinación General</div>
+            <div><b>Oficina:</b> Gerencia-Coordinación General</div>
+            <div><b>Jerarquía:</b> SENIOR B</div>
+            <div><b>Horario:</b> 09:00 A 17:00</div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="2731135">Editar</button>
+            <button class="warn" data-action="baja" data-id="2731135">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>AYALA PABLO</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 22432058</div>
+            <div><b>Área:</b> Coordinación Médica</div>
+            <div><b>Oficina:</b> Oficina de Coordinación Médica</div>
+            <div><b>Jerarquía:</b> E</div>
+            <div><b>Horario:</b> </div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="22432058">Editar</button>
+            <button class="warn" data-action="baja" data-id="22432058">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>SILVA ROJAS HILMAR CHIQUINQUIRA</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 96086126</div>
+            <div><b>Área:</b> Coordinación Médica</div>
+            <div><b>Oficina:</b> Oficina de Coordinación Médica</div>
+            <div><b>Jerarquía:</b> Dienst</div>
+            <div><b>Horario:</b> 08:00 a 15:00 Hs</div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="96086126">Editar</button>
+            <button class="warn" data-action="baja" data-id="96086126">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>DEGGELLER YANINA MICAELA</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 39915128</div>
+            <div><b>Área:</b> Coordinación Médica</div>
+            <div><b>Oficina:</b> Oficina de Coordinación Médica</div>
+            <div><b>Jerarquía:</b> Dienst</div>
+            <div><b>Horario:</b> 08:00 a 15:00 Hs</div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="39915128">Editar</button>
+            <button class="warn" data-action="baja" data-id="39915128">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>GONZALEZ MARIELA</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 18366719</div>
+            <div><b>Área:</b> Coordinación Médica</div>
+            <div><b>Oficina:</b> Oficina de Coordinación Médica-Odontologia</div>
+            <div><b>Jerarquía:</b> C</div>
+            <div><b>Horario:</b> </div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="18366719">Editar</button>
+            <button class="warn" data-action="baja" data-id="18366719">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>BORDENAVE WANDA GIORGINA</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 33338695</div>
+            <div><b>Área:</b> Coordinación Médica</div>
+            <div><b>Oficina:</b> Oficina de Coordinación Médica-Odontologia</div>
+            <div><b>Jerarquía:</b> I</div>
+            <div><b>Horario:</b> </div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="33338695">Editar</button>
+            <button class="warn" data-action="baja" data-id="33338695">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>LIC. LARTIGUE MARIA JIMENA</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 24687133</div>
+            <div><b>Área:</b> Coordinación Psicológica</div>
+            <div><b>Oficina:</b> Oficina de Coordinación Psicológica</div>
+            <div><b>Jerarquía:</b> AUXILIAR B</div>
+            <div><b>Horario:</b> 08:00 a 15:00 Hs</div>
+            
+            <div><b>Obs.:</b> MN 26729</div>
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="24687133">Editar</button>
+            <button class="warn" data-action="baja" data-id="24687133">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>LIC. CAVALLARO VIRGINIA VERONA</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 29119480</div>
+            <div><b>Área:</b> Coordinación Psicológica</div>
+            <div><b>Oficina:</b> Oficina de Coordinación Psicológica</div>
+            <div><b>Jerarquía:</b> AUXILIAR C</div>
+            <div><b>Horario:</b> 08:00 a 15:00 Hs</div>
+            
+            <div><b>Obs.:</b> MN 44934</div>
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="29119480">Editar</button>
+            <button class="warn" data-action="baja" data-id="29119480">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>LIC. STOCCO KARINA JUDITH</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 20729699</div>
+            <div><b>Área:</b> Coordinación Psicológica</div>
+            <div><b>Oficina:</b> Oficina de Coordinación Psicológica</div>
+            <div><b>Jerarquía:</b> AUXILIAR C</div>
+            <div><b>Horario:</b> 08:00 a 15:00 Hs</div>
+            
+            <div><b>Obs.:</b> MN 21343</div>
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="20729699">Editar</button>
+            <button class="warn" data-action="baja" data-id="20729699">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>LIC. DAVILA FEDRA ROMINA LETICIA</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 22057490</div>
+            <div><b>Área:</b> Coordinación Psicológica</div>
+            <div><b>Oficina:</b> Oficina de Coordinación Psicológica</div>
+            <div><b>Jerarquía:</b> AUXILIAR D</div>
+            <div><b>Horario:</b> 08:00 a 15:00 Hs</div>
+            
+            <div><b>Obs.:</b> MN21356</div>
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="22057490">Editar</button>
+            <button class="warn" data-action="baja" data-id="22057490">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>LIC. LAMARCA SILVIA ESTELA</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 6384208</div>
+            <div><b>Área:</b> Coordinación Psicológica</div>
+            <div><b>Oficina:</b> Oficina de Coordinación Psicológica</div>
+            <div><b>Jerarquía:</b> AUXILIAR D</div>
+            <div><b>Horario:</b> 08:00 a 15:00 Hs</div>
+            
+            <div><b>Obs.:</b> MN 16973</div>
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="6384208">Editar</button>
+            <button class="warn" data-action="baja" data-id="6384208">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>LIC.  GARCIA CAROLA INES</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 21763361</div>
+            <div><b>Área:</b> Coordinación Psicológica</div>
+            <div><b>Oficina:</b> Oficina de Coordinación Psicológica</div>
+            <div><b>Jerarquía:</b> AUXILIAR E</div>
+            <div><b>Horario:</b> 08:00 a 15:00 Hs</div>
+            
+            <div><b>Obs.:</b> MN 25988</div>
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="21763361">Editar</button>
+            <button class="warn" data-action="baja" data-id="21763361">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>LIC. BARRIENTOS ALEJANDRO</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 23475275</div>
+            <div><b>Área:</b> Coordinación Psicológica</div>
+            <div><b>Oficina:</b> Oficina de Coordinación Psicológica</div>
+            <div><b>Jerarquía:</b> AUXILIAR E</div>
+            <div><b>Horario:</b> 08:00 a 15:00 Hs</div>
+            
+            <div><b>Obs.:</b> MN 39020</div>
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="23475275">Editar</button>
+            <button class="warn" data-action="baja" data-id="23475275">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>LIC. LORENZO JESSICA ILEANA</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 37426919</div>
+            <div><b>Área:</b> Coordinación Psicológica</div>
+            <div><b>Oficina:</b> Oficina de Coordinación Psicológica</div>
+            <div><b>Jerarquía:</b> AUXILIAR E</div>
+            <div><b>Horario:</b> 08:00 a 15:00 Hs</div>
+            
+            <div><b>Obs.:</b> MN 68454</div>
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="37426919">Editar</button>
+            <button class="warn" data-action="baja" data-id="37426919">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>LIC. MANZANEL JULIETA</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 35054488</div>
+            <div><b>Área:</b> Coordinación Psicológica</div>
+            <div><b>Oficina:</b> Oficina de Coordinación Psicológica</div>
+            <div><b>Jerarquía:</b> CONTRATADO</div>
+            <div><b>Horario:</b> 08:00 a 15:00 Hs</div>
+            
+            <div><b>Obs.:</b> MN 87771</div>
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="35054488">Editar</button>
+            <button class="warn" data-action="baja" data-id="35054488">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>LIC. FERNANDES MARIA PILAR</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 36728995</div>
+            <div><b>Área:</b> Coordinación Psicológica</div>
+            <div><b>Oficina:</b> Oficina de Coordinación Psicológica</div>
+            <div><b>Jerarquía:</b> CONTRATADO DIENST</div>
+            <div><b>Horario:</b> 09:00 a 16:00 Hs</div>
+            
+            <div><b>Obs.:</b> MN 64366</div>
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="36728995">Editar</button>
+            <button class="warn" data-action="baja" data-id="36728995">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>LIC. LAMACCHIA CAMILA</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 29799216</div>
+            <div><b>Área:</b> Coordinación Psicológica</div>
+            <div><b>Oficina:</b> Oficina de Coordinación Psicológica</div>
+            <div><b>Jerarquía:</b> CONTRATADO DIENST</div>
+            <div><b>Horario:</b> 08:00 a 15:00 Hs</div>
+            
+            <div><b>Obs.:</b> MN 44178</div>
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="29799216">Editar</button>
+            <button class="warn" data-action="baja" data-id="29799216">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>LIC. PAPALEO LUCIANA KARIN</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 21138602</div>
+            <div><b>Área:</b> Coordinación Psicológica</div>
+            <div><b>Oficina:</b> Oficina de Coordinación Psicológica</div>
+            <div><b>Jerarquía:</b> CONTRATADO DIENST</div>
+            <div><b>Horario:</b> 08:00 a 15:00 Hs</div>
+            
+            <div><b>Obs.:</b> MN 19710</div>
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="21138602">Editar</button>
+            <button class="warn" data-action="baja" data-id="21138602">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>LIC. FERNANDEZ ROCIO</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 27215837</div>
+            <div><b>Área:</b> Coordinación Psicológica</div>
+            <div><b>Oficina:</b> Oficina de Coordinación Psicológica</div>
+            <div><b>Jerarquía:</b> PLANTA PERMANENTE ISSP</div>
+            <div><b>Horario:</b> 08:00 a 15:00 Hs</div>
+            
+            <div><b>Obs.:</b> MN 47689</div>
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="27215837">Editar</button>
+            <button class="warn" data-action="baja" data-id="27215837">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>LIC. STAIANO IRENE MARIA</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 29319955</div>
+            <div><b>Área:</b> Coordinación Psicológica</div>
+            <div><b>Oficina:</b> Oficina de Coordinación Psicológica</div>
+            <div><b>Jerarquía:</b> PLANTA TRANSITORIA GCBC</div>
+            <div><b>Horario:</b> 08:00 a 15:00 Hs</div>
+            
+            <div><b>Obs.:</b> MN 37875</div>
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="29319955">Editar</button>
+            <button class="warn" data-action="baja" data-id="29319955">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>FALCONE VIVIANA CARMEN</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 16870002</div>
+            <div><b>Área:</b> Coordinación Psicológica</div>
+            <div><b>Oficina:</b> Oficina de Coordinación Psicológica</div>
+            <div><b>Jerarquía:</b> AUXILIAR G</div>
+            <div><b>Horario:</b> </div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="16870002">Editar</button>
+            <button class="warn" data-action="baja" data-id="16870002">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>IRIART MARTA NELLY</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 12514106</div>
+            <div><b>Área:</b> Coordinación Psicológica</div>
+            <div><b>Oficina:</b> Oficina de Coordinación Psicológica</div>
+            <div><b>Jerarquía:</b> AUXILIAR G</div>
+            <div><b>Horario:</b> 08:00 a 15:00 Hs</div>
+            
+            <div><b>Obs.:</b> LP 12031</div>
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="12514106">Editar</button>
+            <button class="warn" data-action="baja" data-id="12514106">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>ARCE MICAELA NAHIR</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 36616374</div>
+            <div><b>Área:</b> Coordinación Psicológica</div>
+            <div><b>Oficina:</b> Oficina de Coordinación Psicológica</div>
+            <div><b>Jerarquía:</b> AUXILIAR H</div>
+            <div><b>Horario:</b> 08:00 a 15:00 Hs</div>
+            
+            <div><b>Obs.:</b> LP 70707</div>
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="36616374">Editar</button>
+            <button class="warn" data-action="baja" data-id="36616374">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>MONZON ALEJANDRO MATIAS</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 34551640</div>
+            <div><b>Área:</b> Coordinación Psicológica</div>
+            <div><b>Oficina:</b> Oficina de Coordinación Psicológica</div>
+            <div><b>Jerarquía:</b> AUXILIAR I</div>
+            <div><b>Horario:</b> 08:00 a 15:00 Hs</div>
+            
+            <div><b>Obs.:</b> LP 12318</div>
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="34551640">Editar</button>
+            <button class="warn" data-action="baja" data-id="34551640">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>RUBINETTO FABRICIO</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 25482244</div>
+            <div><b>Área:</b> Evaluación Física</div>
+            <div><b>Oficina:</b> Oficina de Evaluación Física</div>
+            <div><b>Jerarquía:</b> E</div>
+            <div><b>Horario:</b> </div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="25482244">Editar</button>
+            <button class="warn" data-action="baja" data-id="25482244">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>FRANINI SOLANGE</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 22151634</div>
+            <div><b>Área:</b> Evaluación Física</div>
+            <div><b>Oficina:</b> Oficina de Evaluación Física</div>
+            <div><b>Jerarquía:</b> D</div>
+            <div><b>Horario:</b> 08:00 a 17:00 Hs</div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="22151634">Editar</button>
+            <button class="warn" data-action="baja" data-id="22151634">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>SPERANZA FERNANDO</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 40097054</div>
+            <div><b>Área:</b> Evaluación Física</div>
+            <div><b>Oficina:</b> Oficina de Evaluación Física</div>
+            <div><b>Jerarquía:</b> J</div>
+            <div><b>Horario:</b> 07:00 a 14:00 HS</div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="40097054">Editar</button>
+            <button class="warn" data-action="baja" data-id="40097054">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>OLGIATI ARIEL</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 25060650</div>
+            <div><b>Área:</b> Evaluación Física</div>
+            <div><b>Oficina:</b> Oficina de Evaluación Física</div>
+            <div><b>Jerarquía:</b> ISSP-2</div>
+            <div><b>Horario:</b> </div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="25060650">Editar</button>
+            <button class="warn" data-action="baja" data-id="25060650">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>GONZALEZ RUIZ RODRIGO</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 38130323</div>
+            <div><b>Área:</b> Evaluación Física</div>
+            <div><b>Oficina:</b> Oficina de Evaluación Física</div>
+            <div><b>Jerarquía:</b> ISSP-2</div>
+            <div><b>Horario:</b> </div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="38130323">Editar</button>
+            <button class="warn" data-action="baja" data-id="38130323">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>PEDACE DANIELA EMMA</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 18563811</div>
+            <div><b>Área:</b> Legajos y Documentación</div>
+            <div><b>Oficina:</b> Oficina de Legajos y Documentación</div>
+            <div><b>Jerarquía:</b> D</div>
+            <div><b>Horario:</b> 10:00 a 17:00 Hs</div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="18563811">Editar</button>
+            <button class="warn" data-action="baja" data-id="18563811">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>GIL GABRIEL</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 33840622</div>
+            <div><b>Área:</b> Legajos y Documentación</div>
+            <div><b>Oficina:</b> Oficina de Legajos y Documentación</div>
+            <div><b>Jerarquía:</b> G</div>
+            <div><b>Horario:</b> 07:30 a 14:30 Hs</div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="33840622">Editar</button>
+            <button class="warn" data-action="baja" data-id="33840622">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>PEDACE JONATHAN</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 41231360</div>
+            <div><b>Área:</b> Legajos y Documentación</div>
+            <div><b>Oficina:</b> Oficina de Legajos y Documentación</div>
+            <div><b>Jerarquía:</b> J</div>
+            <div><b>Horario:</b> </div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="41231360">Editar</button>
+            <button class="warn" data-action="baja" data-id="41231360">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>ROBLES PAULO</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 34748013</div>
+            <div><b>Área:</b> Legajos y Documentación</div>
+            <div><b>Oficina:</b> Oficina de Legajos y Documentación</div>
+            <div><b>Jerarquía:</b> G</div>
+            <div><b>Horario:</b> 08:00 a 15:00 Hs</div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="34748013">Editar</button>
+            <button class="warn" data-action="baja" data-id="34748013">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>BRASILE MARIA BELEN</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 29331842</div>
+            <div><b>Área:</b> Legajos y Documentación</div>
+            <div><b>Oficina:</b> Oficina de Legajos y Documentación</div>
+            <div><b>Jerarquía:</b> G</div>
+            <div><b>Horario:</b> 08:00 a 15:00 Hs</div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="29331842">Editar</button>
+            <button class="warn" data-action="baja" data-id="29331842">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>AYRES JOSE</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 35274054</div>
+            <div><b>Área:</b> Legajos y Documentación</div>
+            <div><b>Oficina:</b> Oficina de Legajos y Documentación</div>
+            <div><b>Jerarquía:</b> J</div>
+            <div><b>Horario:</b> 08:00 a 15:00 Hs</div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="35274054">Editar</button>
+            <button class="warn" data-action="baja" data-id="35274054">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>SABATINI BARTRA GABRIELA BELEN</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 92031491</div>
+            <div><b>Área:</b> Legajos y Documentación</div>
+            <div><b>Oficina:</b> Oficina de Legajos y Documentación</div>
+            <div><b>Jerarquía:</b> AUXILIAR ISSP-2</div>
+            <div><b>Horario:</b> 07:00 A 15:00 Hs.</div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="92031491">Editar</button>
+            <button class="warn" data-action="baja" data-id="92031491">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>ROCA MARCELO</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 35219482</div>
+            <div><b>Área:</b> Legajos y Documentación</div>
+            <div><b>Oficina:</b> Oficina de Legajos y Documentación</div>
+            <div><b>Jerarquía:</b> H</div>
+            <div><b>Horario:</b> 10:00 a 17:00 HS</div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="35219482">Editar</button>
+            <button class="warn" data-action="baja" data-id="35219482">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>SAVARINO BARBARA LUCIA</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 34548029</div>
+            <div><b>Área:</b> Legajos y Documentación</div>
+            <div><b>Oficina:</b> Oficina de Legajos y Documentación</div>
+            <div><b>Jerarquía:</b> G</div>
+            <div><b>Horario:</b> 09:00 a 16:00 Hs</div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="34548029">Editar</button>
+            <button class="warn" data-action="baja" data-id="34548029">Baja</button>
+          </div>
+        </article>
+      <article class="person-card">
+          <h3>FERRO MARTINEZ DANTE RAMIRO</h3>
+          <span class="badge activo">Activo</span>
+          <div class="meta">
+            <div><b>DNI:</b> 48044392</div>
+            <div><b>Área:</b> Coord. Administrativa y Procesos Internos</div>
+            <div><b>Oficina:</b> Oficina de Coordinación Administrativa</div>
+            <div><b>Jerarquía:</b> ISSP-5</div>
+            <div><b>Horario:</b> 07:00 a 15:00 Hs</div>
+            
+            
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="48044392">Editar</button>
+            <button class="warn" data-action="baja" data-id="48044392">Baja</button>
+          </div>
+        </article>
+    </section>
+    <section class="empty" id="emptyState" hidden>No hay personas que coincidan con la búsqueda.</section>
+  </main>
+
+<noscript>
+    <div style="margin:16px;padding:14px;border:1px solid #f3d36b;border-radius:14px;background:#fff7cc;color:#533f04;font-family:Arial,sans-serif;">
+      El listado está visible, pero para editar/agregar personas tenés que abrir este archivo con Safari y permitir JavaScript.
+    </div>
+  </noscript>
+
+  <div class="modal" id="personModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <h2 id="modalTitle">Agregar persona</h2>
+          <div class="small-note">Completá los datos y tocá Guardar. Apellido y nombre generan el nombre completo automáticamente.</div>
+        </div>
+        <button class="secondary" id="closeModalBtn" type="button">Cerrar</button>
+      </div>
+
+      <form id="personForm">
+        <div class="form-grid">
+          <label>Estado
+            <select id="fieldEstado" required>
+              <option value="Activo">Activo</option>
+              <option value="Baja">Baja</option>
+              <option value="Licencia">Licencia</option>
+            </select>
+          </label>
+
+          <label>Responsable
+            <select id="fieldResponsable">
+              <option value="No">No</option>
+              <option value="Sí">Sí</option>
+              <option value="Si">Si</option>
+            </select>
+          </label>
+
+          <label>DNI
+            <input id="fieldDni" inputmode="numeric" autocomplete="off">
+          </label>
+
+          <label>Jerarquía
+            <input id="fieldJerarquia" autocomplete="off">
+          </label>
+
+          <label>Apellido
+            <input id="fieldApellido" autocomplete="off" required>
+          </label>
+
+          <label>Nombre
+            <input id="fieldNombre" autocomplete="off" required>
+          </label>
+
+          <label class="full">Área
+            <input id="fieldArea" list="areaList" autocomplete="off">
+            <datalist id="areaList"></datalist>
+          </label>
+
+          <label class="full">Oficina
+            <input id="fieldOficina" list="oficinaList" autocomplete="off">
+            <datalist id="oficinaList"></datalist>
+          </label>
+
+          <label>Horario general
+            <input id="fieldHorario" autocomplete="off">
+          </label>
+
+          <label>Lunes
+            <input id="fieldLunes" autocomplete="off">
+          </label>
+
+          <label>Martes
+            <input id="fieldMartes" autocomplete="off">
+          </label>
+
+          <label>Miércoles
+            <input id="fieldMiercoles" autocomplete="off">
+          </label>
+
+          <label>Jueves
+            <input id="fieldJueves" autocomplete="off">
+          </label>
+
+          <label>Viernes
+            <input id="fieldViernes" autocomplete="off">
+          </label>
+
+          <label class="full">Descripción automática
+            <textarea id="fieldDescripcionAsistencia" readonly placeholder="Se calcula con los días y horarios cargados."></textarea>
+          </label>
+
+          <label>Fecha alta
+            <input id="fieldFechaAlta" placeholder="dd/mm/aaaa" autocomplete="off">
+          </label>
+
+          <label>Fecha baja
+            <input id="fieldFechaBaja" placeholder="dd/mm/aaaa" autocomplete="off">
+          </label>
+
+          <label class="full">Observaciones
+            <textarea id="fieldObservaciones"></textarea>
+          </label>
+        </div>
+
+        <div class="modal-actions">
+          <button id="savePersonBtn" type="submit">Guardar cambios</button>
+          <button class="warn" id="quickBajaBtn" type="button">Dar de baja</button>
+          <button class="secondary" id="quickActivoBtn" type="button">Reactivar</button>
+          <button class="danger" id="deletePersonBtn" type="button">Eliminar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "personal_civil_iphone_editable_20260507_v9_asistencia_horarios";
+    const META_KEY = "personal_civil_iphone_editable_20260507_v9_asistencia_horarios_meta";
+
+    const HEADER_LABELS = [
+      "ID", "Estado", "Área", "Responsable", "Oficina", "DNI", "Apellido", "Nombre", "Nombre completo",
+      "Jerarquía", "Observaciones", "Horario general", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes",
+      "Veces por semana", "Descripción asistencia", "Fecha alta", "Fecha baja", "Última actualización"
+    ];
+
+    const FIELD_KEYS = [
+      "id", "estado", "area", "responsable", "oficina", "dni", "apellido", "nombre", "nombreCompleto",
+      "jerarquia", "observaciones", "horario", "lunes", "martes", "miercoles", "jueves", "viernes",
+      "vecesPorSemana", "descripcionAsistencia", "fechaAlta", "fechaBaja", "ultimaActualizacion"
+    ];
+
+    const DAY_FIELDS = [
+      ["lunes", "Lunes"],
+      ["martes", "Martes"],
+      ["miercoles", "Miércoles"],
+      ["jueves", "Jueves"],
+      ["viernes", "Viernes"]
+    ];
+
+    const EMBEDDED_DATA = [
+  {
+    "id": "33782681",
+    "estado": "Activo",
+    "area": "Coord. Administrativa y Procesos Internos",
+    "responsable": "No",
+    "oficina": "Oficina de Coordinación Administrativa",
+    "dni": "33782681",
+    "apellido": "ZARATE",
+    "nombre": "YAMILA",
+    "nombreCompleto": "ZARATE YAMILA",
+    "jerarquia": "H",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "07:00 a 14:00 Hs",
+    "martes": "07:00 a 14:00 Hs",
+    "miercoles": "07:00 a 14:00 Hs",
+    "jueves": "07:00 a 14:00 Hs",
+    "viernes": "07:00 a 14:00 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 07:00 a 14:00 Hs."
+  },
+  {
+    "id": "32465818",
+    "estado": "Activo",
+    "area": "Coord. Administrativa y Procesos Internos",
+    "responsable": "No",
+    "oficina": "Oficina de Coordinación Administrativa",
+    "dni": "32465818",
+    "apellido": "REYNOSO",
+    "nombre": "VERONICA",
+    "nombreCompleto": "REYNOSO VERONICA",
+    "jerarquia": "G",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "07:00 a 14:00 Hs",
+    "martes": "07:00 a 14:00 Hs",
+    "miercoles": "07:00 a 14:00 Hs",
+    "jueves": "07:00 a 14:00 Hs",
+    "viernes": "07:00 a 14:00 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 07:00 a 14:00 Hs."
+  },
+  {
+    "id": "30491906",
+    "estado": "Activo",
+    "area": "Coord. Administrativa y Procesos Internos",
+    "responsable": "No",
+    "oficina": "Oficina de Coordinación Administrativa",
+    "dni": "30491906",
+    "apellido": "GRAZIDE",
+    "nombre": "JAVIER",
+    "nombreCompleto": "GRAZIDE JAVIER",
+    "jerarquia": "I",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "07:00 a 14:00 Hs",
+    "martes": "07:00 a 14:00 Hs",
+    "miercoles": "07:00 a 14:00 Hs",
+    "jueves": "07:00 a 14:00 Hs",
+    "viernes": "07:00 a 14:00 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 07:00 a 14:00 Hs."
+  },
+  {
+    "id": "41106943",
+    "estado": "Activo",
+    "area": "Coord. Administrativa y Procesos Internos",
+    "responsable": "No",
+    "oficina": "Oficina de Coordinación Administrativa",
+    "dni": "41106943",
+    "apellido": "LOPEZ",
+    "nombre": "MAIRA",
+    "nombreCompleto": "LOPEZ MAIRA",
+    "jerarquia": "I",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "10:00 A 17:00",
+    "martes": "10:00 A 17:00 Hs",
+    "miercoles": "10:00 A 17:00 Hs",
+    "jueves": "10:00 A 17:00 Hs",
+    "viernes": "10:00 A 17:00 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 10:00 A 17:00."
+  },
+  {
+    "id": "22098899",
+    "estado": "Activo",
+    "area": "Coord. Administrativa y Procesos Internos",
+    "responsable": "No",
+    "oficina": "Oficina de Coordinación Administrativa",
+    "dni": "22098899",
+    "apellido": "RODRIGUEZ",
+    "nombre": "CLAUDIO",
+    "nombreCompleto": "RODRIGUEZ CLAUDIO",
+    "jerarquia": "E",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "07:00 a 14:00 Hs",
+    "martes": "07:00 a 14:00 Hs",
+    "miercoles": "07:00 a 14:00 Hs",
+    "jueves": "07:00 a 14:00 Hs",
+    "viernes": "07:00 a 14:00 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 07:00 a 14:00 Hs."
+  },
+  {
+    "id": "45543931",
+    "estado": "Activo",
+    "area": "Coord. Administrativa y Procesos Internos",
+    "responsable": "No",
+    "oficina": "Oficina de Coordinación Administrativa",
+    "dni": "45543931",
+    "apellido": "GRAJEDA VERA",
+    "nombre": "PRISCILA NAHIR",
+    "nombreCompleto": "GRAJEDA VERA PRISCILA NAHIR",
+    "jerarquia": "ISSP-5",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "07:00 A 15 Hs",
+    "martes": "07:00 A 15:00 Hs",
+    "miercoles": "07:00 A 15:00 Hs",
+    "jueves": "07:00 A 15:00 Hs",
+    "viernes": "07:00 A 15:00 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horarios: Lunes: 07:00 A 15 Hs; Martes: 07:00 A 15:00 Hs; Miércoles: 07:00 A 15:00 Hs; Jueves: 07:00 A 15:00 Hs; Viernes: 07:00 A 15:00 Hs."
+  },
+  {
+    "id": "35025367",
+    "estado": "Activo",
+    "area": "Coord. Administrativa y Procesos Internos",
+    "responsable": "Sí",
+    "oficina": "Oficina de Coordinación Administrativa",
+    "dni": "35025367",
+    "apellido": "ARESO",
+    "nombre": "MIRANDA AILEN",
+    "nombreCompleto": "ARESO MIRANDA AILEN",
+    "jerarquia": "SENIOR D",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "09:00 A 17:00 Hs",
+    "martes": "09:00 A 17:00 Hs",
+    "miercoles": "09:00 A 17:00 Hs",
+    "jueves": "09:00 A 17:00 Hs",
+    "viernes": "09:00 A 17:00 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 09:00 A 17:00 Hs."
+  },
+  {
+    "id": "22311341",
+    "estado": "Baja",
+    "area": "Coord. Administrativa y Procesos Internos",
+    "responsable": "No",
+    "oficina": "Oficina de Coordinación Administrativa-Archivo",
+    "dni": "22311341",
+    "apellido": "REISZ",
+    "nombre": "ANA KARINA",
+    "nombreCompleto": "REISZ ANA KARINA",
+    "jerarquia": "E",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "08:00 a 15:00 Hs",
+    "martes": "08:00 a 15:00 Hs",
+    "miercoles": "08:00 a 15:00 Hs",
+    "jueves": "08:00 a 15:00 Hs",
+    "viernes": "08:00 a 15:00 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs."
+  },
+  {
+    "id": "24344687",
+    "estado": "Activo",
+    "area": "Coord. Administrativa y Procesos Internos",
+    "responsable": "No",
+    "oficina": "Oficina de Coordinación Administrativa-Archivo",
+    "dni": "24344687",
+    "apellido": "CRIADO",
+    "nombre": "ELENA",
+    "nombreCompleto": "CRIADO ELENA",
+    "jerarquia": "H",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "07:30 a 14:30 Hs",
+    "martes": "07:30 a 14:30 Hs",
+    "miercoles": "07:30 a 14:30 Hs",
+    "jueves": "07:30 a 14:30 Hs",
+    "viernes": "07:30 a 14:30 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 07:30 a 14:30 Hs."
+  },
+  {
+    "id": "10924166",
+    "estado": "Activo",
+    "area": "Coord. Administrativa y Procesos Internos",
+    "responsable": "No",
+    "oficina": "Oficina de Control de Gestión y Procesos Internos",
+    "dni": "10924166",
+    "apellido": "MUNILLA",
+    "nombre": "JORGE",
+    "nombreCompleto": "MUNILLA JORGE",
+    "jerarquia": "E",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "07:00 a 14:00 Hs",
+    "martes": "06:30 a 14:30 Hs",
+    "miercoles": "06:30 a 14:30 Hs",
+    "jueves": "06:30 a 14:30 Hs",
+    "viernes": "06:30 a 14:30 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horarios: Lunes: 07:00 a 14:00 Hs; Martes: 06:30 a 14:30 Hs; Miércoles: 06:30 a 14:30 Hs; Jueves: 06:30 a 14:30 Hs; Viernes: 06:30 a 14:30 Hs."
+  },
+  {
+    "id": "20070158",
+    "estado": "Activo",
+    "area": "Coord. Administrativa y Procesos Internos",
+    "responsable": "No",
+    "oficina": "Oficina de Control de Gestión y Procesos Internos",
+    "dni": "20070158",
+    "apellido": "LARRECHART",
+    "nombre": "JORGE",
+    "nombreCompleto": "LARRECHART JORGE",
+    "jerarquia": "AUXILIAR ISSP",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "07:00 A 15:00 Hs.",
+    "martes": "07:00 A 15:00 Hs.",
+    "miercoles": "07:00 A 15:00 Hs.",
+    "jueves": "07:00 A 15:00 Hs.",
+    "viernes": "07:00 A 15:00 Hs.",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 07:00 A 15:00 Hs.."
+  },
+  {
+    "id": "16068163",
+    "estado": "Activo",
+    "area": "Coord. Administrativa y Procesos Internos",
+    "responsable": "No",
+    "oficina": "Oficina de Control de Gestión y Procesos Internos",
+    "dni": "16068163",
+    "apellido": "GIORDANO",
+    "nombre": "HORACIO",
+    "nombreCompleto": "GIORDANO HORACIO",
+    "jerarquia": "F",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "08:00 a 15:00 Hs",
+    "martes": "08:00 a 15:00 Hs",
+    "miercoles": "08:00 a 15:00 Hs",
+    "jueves": "08:00 a 15:00 Hs",
+    "viernes": "08:00 a 15:00 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs."
+  },
+  {
+    "id": "14971294",
+    "estado": "Activo",
+    "area": "Coord. Administrativa y Procesos Internos",
+    "responsable": "No",
+    "oficina": "Oficina de Control de Gestión y Procesos Internos",
+    "dni": "14971294",
+    "apellido": "GIL",
+    "nombre": "GUSTAVO",
+    "nombreCompleto": "GIL GUSTAVO",
+    "jerarquia": "D",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "07:30 a 14:30 Hs",
+    "martes": "07:30 a 14:30 Hs",
+    "miercoles": "07:30 a 14:30 Hs",
+    "jueves": "07:30 a 14:30 Hs",
+    "viernes": "07:30 a 14:30 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 07:30 a 14:30 Hs."
+  },
+  {
+    "id": "21963693",
+    "estado": "Activo",
+    "area": "Coord. Administrativa y Procesos Internos",
+    "responsable": "No",
+    "oficina": "Oficina de Control de Gestión y Procesos Internos",
+    "dni": "21963693",
+    "apellido": "CHIARI",
+    "nombre": "DIEGO ESTANISLAO",
+    "nombreCompleto": "CHIARI DIEGO ESTANISLAO",
+    "jerarquia": "D",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "10:00 a 17:00 HS",
+    "martes": "10:00 a 17:00 HS",
+    "miercoles": "10:00 a 17:00 HS",
+    "jueves": "10:00 a 17:00 HS",
+    "viernes": "10:00 a 17:00 HS",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 10:00 a 17:00 HS."
+  },
+  {
+    "id": "42644029",
+    "estado": "Licencia",
+    "area": "Gerencia / Coordinación General",
+    "responsable": "No",
+    "oficina": "Gerencia-Coordinación General",
+    "dni": "42644029",
+    "apellido": "CHIARO",
+    "nombre": "GABRIEL",
+    "nombreCompleto": "CHIARO GABRIEL",
+    "jerarquia": "ISSP-3",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "09:00 A 17:00",
+    "martes": "09:00 A 17:00",
+    "miercoles": "09:00 A 17:00",
+    "jueves": "09:00 A 17:00",
+    "viernes": "09:00 A 17:00",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 09:00 A 17:00."
+  },
+  {
+    "id": "38421465",
+    "estado": "Activo",
+    "area": "Gerencia / Coordinación General",
+    "responsable": "No",
+    "oficina": "Gerencia-Coordinación General",
+    "dni": "38421465",
+    "apellido": "GONZALEZ",
+    "nombre": "PATRICIA",
+    "nombreCompleto": "GONZALEZ PATRICIA",
+    "jerarquia": "ISSP-1",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "09:00 A 17:00",
+    "martes": "09:00 A 17:00",
+    "miercoles": "09:00 A 17:00",
+    "jueves": "09:00 A 17:00",
+    "viernes": "09:00 A 17:00",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 09:00 A 17:00."
+  },
+  {
+    "id": "35270074",
+    "estado": "Activo",
+    "area": "Gerencia / Coordinación General",
+    "responsable": "No",
+    "oficina": "Gerencia-Coordinación General",
+    "dni": "35270074",
+    "apellido": "FERREYRA",
+    "nombre": "PAMELA",
+    "nombreCompleto": "FERREYRA PAMELA",
+    "jerarquia": "SENIOR E",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "09:00 A 17:00",
+    "martes": "09:00 A 17:00",
+    "miercoles": "09:00 A 17:00",
+    "jueves": "09:00 A 17:00",
+    "viernes": "09:00 A 17:00",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 09:00 A 17:00."
+  },
+  {
+    "id": "23068367",
+    "estado": "Activo",
+    "area": "Gerencia / Coordinación General",
+    "responsable": "No",
+    "oficina": "Gerencia-Coordinación General",
+    "dni": "23068367",
+    "apellido": "MILEI",
+    "nombre": "VANESA",
+    "nombreCompleto": "MILEI VANESA",
+    "jerarquia": "ISSP",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "",
+    "martes": "",
+    "miercoles": "",
+    "jueves": "",
+    "viernes": "",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "0",
+    "descripcionAsistencia": "Sin días ni horario cargados."
+  },
+  {
+    "id": "23277761",
+    "estado": "Activo",
+    "area": "Gerencia / Coordinación General",
+    "responsable": "No",
+    "oficina": "Gerencia-Coordinación General",
+    "dni": "23277761",
+    "apellido": "PRIMO",
+    "nombre": "NATALIA",
+    "nombreCompleto": "PRIMO NATALIA",
+    "jerarquia": "SENIOR B",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "09:00 A 17:00",
+    "martes": "09:00 A 17:00",
+    "miercoles": "09:00 A 17:00",
+    "jueves": "09:00 A 17:00",
+    "viernes": "09:00 A 17:00",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 09:00 A 17:00."
+  },
+  {
+    "id": "2731135",
+    "estado": "Activo",
+    "area": "Gerencia / Coordinación General",
+    "responsable": "No",
+    "oficina": "Gerencia-Coordinación General",
+    "dni": "27311352",
+    "apellido": "GALVES",
+    "nombre": "MARTIN",
+    "nombreCompleto": "GALVES MARTIN",
+    "jerarquia": "SENIOR B",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "09:00 A 17:00",
+    "martes": "09:00 A 17:00",
+    "miercoles": "09:00 A 17:00",
+    "jueves": "09:00 A 17:00",
+    "viernes": "09:00 A 17:00",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 09:00 A 17:00."
+  },
+  {
+    "id": "22432058",
+    "estado": "Activo",
+    "area": "Coordinación Médica",
+    "responsable": "Sí",
+    "oficina": "Oficina de Coordinación Médica",
+    "dni": "22432058",
+    "apellido": "AYALA",
+    "nombre": "PABLO",
+    "nombreCompleto": "AYALA PABLO",
+    "jerarquia": "E",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "",
+    "martes": "08:00 a 18:00 Hs",
+    "miercoles": "",
+    "jueves": "08:00 a 18:00 Hs",
+    "viernes": "08:00 a 18:00 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "3",
+    "descripcionAsistencia": "Viene 3 veces por semana. Horario: 08:00 a 18:00 Hs."
+  },
+  {
+    "id": "96086126",
+    "estado": "Activo",
+    "area": "Coordinación Médica",
+    "responsable": "No",
+    "oficina": "Oficina de Coordinación Médica",
+    "dni": "96086126",
+    "apellido": "SILVA ROJAS",
+    "nombre": "HILMAR CHIQUINQUIRA",
+    "nombreCompleto": "SILVA ROJAS HILMAR CHIQUINQUIRA",
+    "jerarquia": "Dienst",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "08:00 a 15:00 Hs",
+    "martes": "08:00 a 15:00 Hs",
+    "miercoles": "08:00 a 15:00 Hs",
+    "jueves": "08:00 a 15:00 Hs",
+    "viernes": "08:00 a 15:00 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs."
+  },
+  {
+    "id": "39915128",
+    "estado": "Activo",
+    "area": "Coordinación Médica",
+    "responsable": "No",
+    "oficina": "Oficina de Coordinación Médica",
+    "dni": "39915128",
+    "apellido": "DEGGELLER",
+    "nombre": "YANINA MICAELA",
+    "nombreCompleto": "DEGGELLER YANINA MICAELA",
+    "jerarquia": "Dienst",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "08:00 a 15:00 Hs",
+    "martes": "08:00 a 15:00 Hs",
+    "miercoles": "08:00 a 15:00 Hs",
+    "jueves": "08:00 a 15:00 Hs",
+    "viernes": "08:00 a 15:00 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs."
+  },
+  {
+    "id": "18366719",
+    "estado": "Activo",
+    "area": "Coordinación Médica",
+    "responsable": "No",
+    "oficina": "Oficina de Coordinación Médica-Odontologia",
+    "dni": "18366719",
+    "apellido": "GONZALEZ",
+    "nombre": "MARIELA",
+    "nombreCompleto": "GONZALEZ MARIELA",
+    "jerarquia": "C",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "",
+    "martes": "08:00 a 17:00 Hs",
+    "miercoles": "08:00 a 17:00 Hs",
+    "jueves": "",
+    "viernes": "",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "2",
+    "descripcionAsistencia": "Viene 2 veces por semana. Horario: 08:00 a 17:00 Hs."
+  },
+  {
+    "id": "33338695",
+    "estado": "Activo",
+    "area": "Coordinación Médica",
+    "responsable": "No",
+    "oficina": "Oficina de Coordinación Médica-Odontologia",
+    "dni": "33338695",
+    "apellido": "BORDENAVE",
+    "nombre": "WANDA GIORGINA",
+    "nombreCompleto": "BORDENAVE WANDA GIORGINA",
+    "jerarquia": "I",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "",
+    "martes": "",
+    "miercoles": "08:00 A 15:00",
+    "jueves": "08:00 A 15:00",
+    "viernes": "",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "2",
+    "descripcionAsistencia": "Viene 2 veces por semana. Horario: 08:00 A 15:00."
+  },
+  {
+    "id": "24687133",
+    "estado": "Activo",
+    "area": "Coordinación Psicológica",
+    "responsable": "Sí",
+    "oficina": "Oficina de Coordinación Psicológica",
+    "dni": "24687133",
+    "apellido": "LARTIGUE",
+    "nombre": "MARIA JIMENA",
+    "nombreCompleto": "LIC. LARTIGUE MARIA JIMENA",
+    "jerarquia": "AUXILIAR B",
+    "observaciones": "MN 26729",
+    "horario": "",
+    "lunes": "08:00 a 15:00 Hs",
+    "martes": "08:00 a 15:00 Hs",
+    "miercoles": "08:00 a 15:00 Hs",
+    "jueves": "08:00 a 15:00 Hs",
+    "viernes": "08:00 a 15:00 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs."
+  },
+  {
+    "id": "29119480",
+    "estado": "Activo",
+    "area": "Coordinación Psicológica",
+    "responsable": "Sí",
+    "oficina": "Oficina de Coordinación Psicológica",
+    "dni": "29119480",
+    "apellido": "CAVALLARO",
+    "nombre": "VIRGINIA VERONA",
+    "nombreCompleto": "LIC. CAVALLARO VIRGINIA VERONA",
+    "jerarquia": "AUXILIAR C",
+    "observaciones": "MN 44934",
+    "horario": "",
+    "lunes": "08:00 a 15:00 Hs",
+    "martes": "08:00 a 15:00 Hs",
+    "miercoles": "08:00 a 15:00 Hs",
+    "jueves": "08:00 a 15:00 Hs",
+    "viernes": "08:00 a 15:00 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs."
+  },
+  {
+    "id": "20729699",
+    "estado": "Activo",
+    "area": "Coordinación Psicológica",
+    "responsable": "No",
+    "oficina": "Oficina de Coordinación Psicológica",
+    "dni": "20729699",
+    "apellido": "STOCCO",
+    "nombre": "KARINA JUDITH",
+    "nombreCompleto": "LIC. STOCCO KARINA JUDITH",
+    "jerarquia": "AUXILIAR C",
+    "observaciones": "MN 21343",
+    "horario": "",
+    "lunes": "08:00 a 15:00 Hs",
+    "martes": "08:00 a 15:00 Hs",
+    "miercoles": "08:00 a 15:00 Hs",
+    "jueves": "08:00 a 15:00 Hs",
+    "viernes": "08:00 a 15:00 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs."
+  },
+  {
+    "id": "22057490",
+    "estado": "Activo",
+    "area": "Coordinación Psicológica",
+    "responsable": "No",
+    "oficina": "Oficina de Coordinación Psicológica",
+    "dni": "22057490",
+    "apellido": "DAVILA",
+    "nombre": "FEDRA ROMINA LETICIA",
+    "nombreCompleto": "LIC. DAVILA FEDRA ROMINA LETICIA",
+    "jerarquia": "AUXILIAR D",
+    "observaciones": "MN21356",
+    "horario": "",
+    "lunes": "08:00 a 15:00 Hs",
+    "martes": "08:00 a 15:00 Hs",
+    "miercoles": "08:00 a 15:00 Hs",
+    "jueves": "08:00 a 15:00 Hs",
+    "viernes": "08:00 a 15:00 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs."
+  },
+  {
+    "id": "6384208",
+    "estado": "Activo",
+    "area": "Coordinación Psicológica",
+    "responsable": "No",
+    "oficina": "Oficina de Coordinación Psicológica",
+    "dni": "6384208",
+    "apellido": "LAMARCA",
+    "nombre": "SILVIA ESTELA",
+    "nombreCompleto": "LIC. LAMARCA SILVIA ESTELA",
+    "jerarquia": "AUXILIAR D",
+    "observaciones": "MN 16973",
+    "horario": "",
+    "lunes": "08:00 a 15:00 Hs",
+    "martes": "08:00 a 15:00 Hs",
+    "miercoles": "08:00 a 15:00 Hs",
+    "jueves": "08:00 a 15:00 Hs",
+    "viernes": "08:00 a 15:00 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs."
+  },
+  {
+    "id": "21763361",
+    "estado": "Activo",
+    "area": "Coordinación Psicológica",
+    "responsable": "No",
+    "oficina": "Oficina de Coordinación Psicológica",
+    "dni": "21763361",
+    "apellido": "GARCIA",
+    "nombre": "CAROLA INES",
+    "nombreCompleto": "LIC.  GARCIA CAROLA INES",
+    "jerarquia": "AUXILIAR E",
+    "observaciones": "MN 25988",
+    "horario": "",
+    "lunes": "08:00 a 15:00 Hs",
+    "martes": "08:00 a 15:00 Hs",
+    "miercoles": "08:00 a 15:00 Hs",
+    "jueves": "08:00 a 15:00 Hs",
+    "viernes": "08:00 a 15:00 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs."
+  },
+  {
+    "id": "23475275",
+    "estado": "Activo",
+    "area": "Coordinación Psicológica",
+    "responsable": "No",
+    "oficina": "Oficina de Coordinación Psicológica",
+    "dni": "23475275",
+    "apellido": "BARRIENTOS",
+    "nombre": "ALEJANDRO",
+    "nombreCompleto": "LIC. BARRIENTOS ALEJANDRO",
+    "jerarquia": "AUXILIAR E",
+    "observaciones": "MN 39020",
+    "horario": "",
+    "lunes": "08:00 a 15:00 Hs",
+    "martes": "08:00 a 15:00 Hs",
+    "miercoles": "08:00 a 15:00 Hs",
+    "jueves": "08:00 a 15:00 Hs",
+    "viernes": "08:00 a 15:00 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs."
+  },
+  {
+    "id": "37426919",
+    "estado": "Activo",
+    "area": "Coordinación Psicológica",
+    "responsable": "No",
+    "oficina": "Oficina de Coordinación Psicológica",
+    "dni": "37426919",
+    "apellido": "LORENZO",
+    "nombre": "JESSICA ILEANA",
+    "nombreCompleto": "LIC. LORENZO JESSICA ILEANA",
+    "jerarquia": "AUXILIAR E",
+    "observaciones": "MN 68454",
+    "horario": "",
+    "lunes": "08:00 a 15:00 Hs",
+    "martes": "08:00 a 15:00 Hs",
+    "miercoles": "08:00 a 15:00 Hs",
+    "jueves": "08:00 a 15:00 Hs",
+    "viernes": "08:00 a 15:00 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs."
+  },
+  {
+    "id": "35054488",
+    "estado": "Activo",
+    "area": "Coordinación Psicológica",
+    "responsable": "No",
+    "oficina": "Oficina de Coordinación Psicológica",
+    "dni": "35054488",
+    "apellido": "MANZANEL",
+    "nombre": "JULIETA",
+    "nombreCompleto": "LIC. MANZANEL JULIETA",
+    "jerarquia": "CONTRATADO",
+    "observaciones": "MN 87771",
+    "horario": "",
+    "lunes": "08:00 a 15:00 Hs",
+    "martes": "08:00 a 15:00 Hs",
+    "miercoles": "08:00 a 15:00 Hs",
+    "jueves": "08:00 a 15:00 Hs",
+    "viernes": "08:00 a 15:00 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs."
+  },
+  {
+    "id": "36728995",
+    "estado": "Activo",
+    "area": "Coordinación Psicológica",
+    "responsable": "No",
+    "oficina": "Oficina de Coordinación Psicológica",
+    "dni": "36728995",
+    "apellido": "FERNANDES",
+    "nombre": "MARIA PILAR",
+    "nombreCompleto": "LIC. FERNANDES MARIA PILAR",
+    "jerarquia": "CONTRATADO DIENST",
+    "observaciones": "MN 64366",
+    "horario": "",
+    "lunes": "09:00 a 16:00 Hs",
+    "martes": "09:00 a 16:00 Hs",
+    "miercoles": "09:00 a 16:00 Hs",
+    "jueves": "09:00 a 16:00 Hs",
+    "viernes": "09:00 a 16:00 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 09:00 a 16:00 Hs."
+  },
+  {
+    "id": "29799216",
+    "estado": "Activo",
+    "area": "Coordinación Psicológica",
+    "responsable": "No",
+    "oficina": "Oficina de Coordinación Psicológica",
+    "dni": "29799216",
+    "apellido": "LAMACCHIA",
+    "nombre": "CAMILA",
+    "nombreCompleto": "LIC. LAMACCHIA CAMILA",
+    "jerarquia": "CONTRATADO DIENST",
+    "observaciones": "MN 44178",
+    "horario": "",
+    "lunes": "08:00 a 15:00 Hs",
+    "martes": "08:00 a 15:00 Hs",
+    "miercoles": "08:00 a 15:00 Hs",
+    "jueves": "08:00 a 15:00 Hs",
+    "viernes": "08:00 a 15:00 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs."
+  },
+  {
+    "id": "21138602",
+    "estado": "Activo",
+    "area": "Coordinación Psicológica",
+    "responsable": "No",
+    "oficina": "Oficina de Coordinación Psicológica",
+    "dni": "21138602",
+    "apellido": "PAPALEO",
+    "nombre": "LUCIANA KARIN",
+    "nombreCompleto": "LIC. PAPALEO LUCIANA KARIN",
+    "jerarquia": "CONTRATADO DIENST",
+    "observaciones": "MN 19710",
+    "horario": "",
+    "lunes": "08:00 a 15:00 Hs",
+    "martes": "08:00 a 15:00 Hs",
+    "miercoles": "08:00 a 15:00 Hs",
+    "jueves": "08:00 a 15:00 Hs",
+    "viernes": "08:00 a 15:00 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs."
+  },
+  {
+    "id": "27215837",
+    "estado": "Activo",
+    "area": "Coordinación Psicológica",
+    "responsable": "No",
+    "oficina": "Oficina de Coordinación Psicológica",
+    "dni": "27215837",
+    "apellido": "FERNANDEZ",
+    "nombre": "ROCIO",
+    "nombreCompleto": "LIC. FERNANDEZ ROCIO",
+    "jerarquia": "PLANTA PERMANENTE ISSP",
+    "observaciones": "MN 47689",
+    "horario": "",
+    "lunes": "08:00 a 15:00 Hs",
+    "martes": "08:00 a 15:00 Hs",
+    "miercoles": "08:00 a 15:00 Hs",
+    "jueves": "08:00 a 15:00 Hs",
+    "viernes": "08:00 a 15:00 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs."
+  },
+  {
+    "id": "29319955",
+    "estado": "Activo",
+    "area": "Coordinación Psicológica",
+    "responsable": "No",
+    "oficina": "Oficina de Coordinación Psicológica",
+    "dni": "29319955",
+    "apellido": "STAIANO",
+    "nombre": "IRENE MARIA",
+    "nombreCompleto": "LIC. STAIANO IRENE MARIA",
+    "jerarquia": "PLANTA TRANSITORIA GCBC",
+    "observaciones": "MN 37875",
+    "horario": "",
+    "lunes": "08:00 a 15:00 Hs",
+    "martes": "08:00 a 15:00 Hs",
+    "miercoles": "08:00 a 15:00 Hs",
+    "jueves": "08:00 a 15:00 Hs",
+    "viernes": "08:00 a 15:00 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs."
+  },
+  {
+    "id": "16870002",
+    "estado": "Activo",
+    "area": "Coordinación Psicológica",
+    "responsable": "No",
+    "oficina": "Oficina de Coordinación Psicológica",
+    "dni": "16870002",
+    "apellido": "FALCONE",
+    "nombre": "VIVIANA CARMEN",
+    "nombreCompleto": "FALCONE VIVIANA CARMEN",
+    "jerarquia": "AUXILIAR G",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "",
+    "martes": "08:00 a 15:00 Hs",
+    "miercoles": "08:00 a 15:00 Hs",
+    "jueves": "",
+    "viernes": "",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "2",
+    "descripcionAsistencia": "Viene 2 veces por semana. Horario: 08:00 a 15:00 Hs."
+  },
+  {
+    "id": "12514106",
+    "estado": "Activo",
+    "area": "Coordinación Psicológica",
+    "responsable": "No",
+    "oficina": "Oficina de Coordinación Psicológica",
+    "dni": "12514106",
+    "apellido": "IRIART",
+    "nombre": "MARTA NELLY",
+    "nombreCompleto": "IRIART MARTA NELLY",
+    "jerarquia": "AUXILIAR G",
+    "observaciones": "LP 12031",
+    "horario": "",
+    "lunes": "08:00 a 15:00 Hs",
+    "martes": "08:00 a 15:00 Hs",
+    "miercoles": "08:00 a 15:00 Hs",
+    "jueves": "08:00 a 15:00 Hs",
+    "viernes": "08:00 a 15:00 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs."
+  },
+  {
+    "id": "36616374",
+    "estado": "Activo",
+    "area": "Coordinación Psicológica",
+    "responsable": "No",
+    "oficina": "Oficina de Coordinación Psicológica",
+    "dni": "36616374",
+    "apellido": "ARCE",
+    "nombre": "MICAELA NAHIR",
+    "nombreCompleto": "ARCE MICAELA NAHIR",
+    "jerarquia": "AUXILIAR H",
+    "observaciones": "LP 70707",
+    "horario": "",
+    "lunes": "08:00 a 15:00 Hs",
+    "martes": "08:00 a 15:00 Hs",
+    "miercoles": "08:00 a 15:00 Hs",
+    "jueves": "08:00 a 15:00 Hs",
+    "viernes": "08:00 a 15:00 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs."
+  },
+  {
+    "id": "34551640",
+    "estado": "Activo",
+    "area": "Coordinación Psicológica",
+    "responsable": "No",
+    "oficina": "Oficina de Coordinación Psicológica",
+    "dni": "34551640",
+    "apellido": "MONZON",
+    "nombre": "ALEJANDRO MATIAS",
+    "nombreCompleto": "MONZON ALEJANDRO MATIAS",
+    "jerarquia": "AUXILIAR I",
+    "observaciones": "LP 12318",
+    "horario": "",
+    "lunes": "08:00 a 15:00 Hs",
+    "martes": "08:00 a 15:00 Hs",
+    "miercoles": "08:00 a 15:00 Hs",
+    "jueves": "08:00 a 15:00 Hs",
+    "viernes": "08:00 a 15:00 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs."
+  },
+  {
+    "id": "25482244",
+    "estado": "Activo",
+    "area": "Evaluación Física",
+    "responsable": "Sí",
+    "oficina": "Oficina de Evaluación Física",
+    "dni": "25482244",
+    "apellido": "RUBINETTO",
+    "nombre": "FABRICIO",
+    "nombreCompleto": "RUBINETTO FABRICIO",
+    "jerarquia": "E",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "",
+    "martes": "14:00 a 18:00 HS",
+    "miercoles": "14:00 a 18:00 HS",
+    "jueves": "",
+    "viernes": "14:00 a 18:00 HS",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "3",
+    "descripcionAsistencia": "Viene 3 veces por semana. Horario: 14:00 a 18:00 HS."
+  },
+  {
+    "id": "22151634",
+    "estado": "Activo",
+    "area": "Evaluación Física",
+    "responsable": "No",
+    "oficina": "Oficina de Evaluación Física",
+    "dni": "22151634",
+    "apellido": "FRANINI",
+    "nombre": "SOLANGE",
+    "nombreCompleto": "FRANINI SOLANGE",
+    "jerarquia": "D",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "08:00 a 17:00 Hs",
+    "martes": "07:00 a 14:00 HS",
+    "miercoles": "",
+    "jueves": "14:00 a 18:00 HS",
+    "viernes": "",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "3",
+    "descripcionAsistencia": "Viene 3 veces por semana. Horarios: Lunes: 08:00 a 17:00 Hs; Martes: 07:00 a 14:00 HS; Jueves: 14:00 a 18:00 HS."
+  },
+  {
+    "id": "40097054",
+    "estado": "Activo",
+    "area": "Evaluación Física",
+    "responsable": "No",
+    "oficina": "Oficina de Evaluación Física",
+    "dni": "40097054",
+    "apellido": "SPERANZA",
+    "nombre": "FERNANDO",
+    "nombreCompleto": "SPERANZA FERNANDO",
+    "jerarquia": "J",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "07:00 a 14:00 HS",
+    "martes": "07:00 a 14:00 HS",
+    "miercoles": "07:00 a 14:00 HS",
+    "jueves": "07:00 a 14:00 HS",
+    "viernes": "07:00 a 14:00 HS",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 07:00 a 14:00 HS."
+  },
+  {
+    "id": "25060650",
+    "estado": "Activo",
+    "area": "Evaluación Física",
+    "responsable": "No",
+    "oficina": "Oficina de Evaluación Física",
+    "dni": "25060650",
+    "apellido": "OLGIATI",
+    "nombre": "ARIEL",
+    "nombreCompleto": "OLGIATI ARIEL",
+    "jerarquia": "ISSP-2",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "",
+    "martes": "",
+    "miercoles": "",
+    "jueves": "",
+    "viernes": "",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "0",
+    "descripcionAsistencia": "Sin días ni horario cargados."
+  },
+  {
+    "id": "38130323",
+    "estado": "Activo",
+    "area": "Evaluación Física",
+    "responsable": "No",
+    "oficina": "Oficina de Evaluación Física",
+    "dni": "38130323",
+    "apellido": "GONZALEZ RUIZ",
+    "nombre": "RODRIGO",
+    "nombreCompleto": "GONZALEZ RUIZ RODRIGO",
+    "jerarquia": "ISSP-2",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "",
+    "martes": "",
+    "miercoles": "",
+    "jueves": "",
+    "viernes": "",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "0",
+    "descripcionAsistencia": "Sin días ni horario cargados."
+  },
+  {
+    "id": "18563811",
+    "estado": "Activo",
+    "area": "Legajos y Documentación",
+    "responsable": "Sí",
+    "oficina": "Oficina de Legajos y Documentación",
+    "dni": "18563811",
+    "apellido": "PEDACE",
+    "nombre": "DANIELA EMMA",
+    "nombreCompleto": "PEDACE DANIELA EMMA",
+    "jerarquia": "D",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "10:00 a 17:00 Hs",
+    "martes": "10:00 a 17:00 Hs",
+    "miercoles": "10:00 a 17:00 Hs",
+    "jueves": "10:00 a 17:00 Hs",
+    "viernes": "10:00 a 17:00 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 10:00 a 17:00 Hs."
+  },
+  {
+    "id": "33840622",
+    "estado": "Activo",
+    "area": "Legajos y Documentación",
+    "responsable": "No",
+    "oficina": "Oficina de Legajos y Documentación",
+    "dni": "33840622",
+    "apellido": "GIL",
+    "nombre": "GABRIEL",
+    "nombreCompleto": "GIL GABRIEL",
+    "jerarquia": "G",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "07:30 a 14:30 Hs",
+    "martes": "07:30 a 14:30 Hs",
+    "miercoles": "07:30 a 14:30 Hs",
+    "jueves": "07:30 a 14:30 Hs",
+    "viernes": "07:30 a 14:30 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 07:30 a 14:30 Hs."
+  },
+  {
+    "id": "41231360",
+    "estado": "Activo",
+    "area": "Legajos y Documentación",
+    "responsable": "No",
+    "oficina": "Oficina de Legajos y Documentación",
+    "dni": "41231360",
+    "apellido": "PEDACE",
+    "nombre": "JONATHAN",
+    "nombreCompleto": "PEDACE JONATHAN",
+    "jerarquia": "J",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "",
+    "martes": "",
+    "miercoles": "",
+    "jueves": "",
+    "viernes": "",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "0",
+    "descripcionAsistencia": "Sin días ni horario cargados."
+  },
+  {
+    "id": "34748013",
+    "estado": "Activo",
+    "area": "Legajos y Documentación",
+    "responsable": "No",
+    "oficina": "Oficina de Legajos y Documentación",
+    "dni": "34748013",
+    "apellido": "ROBLES",
+    "nombre": "PAULO",
+    "nombreCompleto": "ROBLES PAULO",
+    "jerarquia": "G",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "08:00 a 15:00 Hs",
+    "martes": "08:00 a 15:00 Hs",
+    "miercoles": "08:00 a 15:00 Hs",
+    "jueves": "08:00 a 15:00 Hs",
+    "viernes": "08:00 a 15:00 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs."
+  },
+  {
+    "id": "29331842",
+    "estado": "Activo",
+    "area": "Legajos y Documentación",
+    "responsable": "Sí",
+    "oficina": "Oficina de Legajos y Documentación",
+    "dni": "29331842",
+    "apellido": "BRASILE",
+    "nombre": "MARIA BELEN",
+    "nombreCompleto": "BRASILE MARIA BELEN",
+    "jerarquia": "G",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "08:00 a 15:00 Hs",
+    "martes": "08:00 a 15:00 Hs",
+    "miercoles": "08:00 a 15:00 Hs",
+    "jueves": "08:00 a 15:00 Hs",
+    "viernes": "08:00 a 15:00 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs."
+  },
+  {
+    "id": "35274054",
+    "estado": "Activo",
+    "area": "Legajos y Documentación",
+    "responsable": "No",
+    "oficina": "Oficina de Legajos y Documentación",
+    "dni": "35274054",
+    "apellido": "AYRES",
+    "nombre": "JOSE",
+    "nombreCompleto": "AYRES JOSE",
+    "jerarquia": "J",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "08:00 a 15:00 Hs",
+    "martes": "08:00 a 15:00 Hs",
+    "miercoles": "08:00 a 15:00 Hs",
+    "jueves": "08:00 a 15:00 Hs",
+    "viernes": "08:00 a 15:00 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 08:00 a 15:00 Hs."
+  },
+  {
+    "id": "92031491",
+    "estado": "Activo",
+    "area": "Legajos y Documentación",
+    "responsable": "No",
+    "oficina": "Oficina de Legajos y Documentación",
+    "dni": "92031491",
+    "apellido": "SABATINI BARTRA",
+    "nombre": "GABRIELA BELEN",
+    "nombreCompleto": "SABATINI BARTRA GABRIELA BELEN",
+    "jerarquia": "AUXILIAR ISSP-2",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "07:00 A 15:00 Hs.",
+    "martes": "07:00 A 15:00 Hs.",
+    "miercoles": "07:00 A 15:00 Hs.",
+    "jueves": "07:00 A 15:00 Hs.",
+    "viernes": "07:00 A 15:00 Hs.",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 07:00 A 15:00 Hs.."
+  },
+  {
+    "id": "35219482",
+    "estado": "Activo",
+    "area": "Legajos y Documentación",
+    "responsable": "No",
+    "oficina": "Oficina de Legajos y Documentación",
+    "dni": "35219482",
+    "apellido": "ROCA",
+    "nombre": "MARCELO",
+    "nombreCompleto": "ROCA MARCELO",
+    "jerarquia": "H",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "10:00 a 17:00 HS",
+    "martes": "10:00 a 17:00 HS",
+    "miercoles": "10:00 a 17:00 HS",
+    "jueves": "10:00 a 17:00 HS",
+    "viernes": "10:00 a 17:00 HS",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 10:00 a 17:00 HS."
+  },
+  {
+    "id": "34548029",
+    "estado": "Activo",
+    "area": "Legajos y Documentación",
+    "responsable": "No",
+    "oficina": "Oficina de Legajos y Documentación",
+    "dni": "34548029",
+    "apellido": "SAVARINO",
+    "nombre": "BARBARA LUCIA",
+    "nombreCompleto": "SAVARINO BARBARA LUCIA",
+    "jerarquia": "G",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "09:00 a 16:00 Hs",
+    "martes": "09:00 a 16:00 Hs",
+    "miercoles": "09:00 a 16:00 Hs",
+    "jueves": "09:00 a 16:00 Hs",
+    "viernes": "09:00 a 16:00 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "07/05/2026",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 09:00 a 16:00 Hs."
+  },
+  {
+    "id": "48044392",
+    "estado": "Activo",
+    "area": "Coord. Administrativa y Procesos Internos",
+    "responsable": "No",
+    "oficina": "Oficina de Coordinación Administrativa",
+    "dni": "48044392",
+    "apellido": "FERRO MARTINEZ",
+    "nombre": "DANTE RAMIRO",
+    "nombreCompleto": "FERRO MARTINEZ DANTE RAMIRO",
+    "jerarquia": "ISSP-5",
+    "observaciones": "",
+    "horario": "",
+    "lunes": "07:00 a 15:00 Hs",
+    "martes": "07:00 a 15:00 Hs",
+    "miercoles": "07:00 a 15:00 Hs",
+    "jueves": "07:00 a 15:00 Hs",
+    "viernes": "07:00 a 15:00 Hs",
+    "fechaAlta": "",
+    "fechaBaja": "",
+    "ultimaActualizacion": "",
+    "vecesPorSemana": "5",
+    "descripcionAsistencia": "Viene 5 veces por semana. Horario: 07:00 a 15:00 Hs."
+  }
+];
+
+    let people = loadPeople();
+    if (!Array.isArray(people) || people.length === 0) {
+      people = structuredCloneSafe(EMBEDDED_DATA);
+    }
+    let editingId = null;
+
+    const els = {
+      total: document.getElementById("statTotal"),
+      activos: document.getElementById("statActivos"),
+      bajas: document.getElementById("statBajas"),
+      licencias: document.getElementById("statLicencias"),
+      search: document.getElementById("searchInput"),
+      estado: document.getElementById("estadoFilter"),
+      area: document.getElementById("areaFilter"),
+      tableBody: document.getElementById("tableBody"),
+      cards: document.getElementById("cards"),
+      empty: document.getElementById("emptyState"),
+      status: document.getElementById("statusLine"),
+      modal: document.getElementById("personModal"),
+      modalTitle: document.getElementById("modalTitle"),
+      form: document.getElementById("personForm"),
+      addBtn: document.getElementById("addBtn"),
+      exportBtn: document.getElementById("exportBtn"),
+      printBtn: document.getElementById("printBtn"),
+      resetBtn: document.getElementById("resetBtn"),
+      closeModalBtn: document.getElementById("closeModalBtn"),
+      quickBajaBtn: document.getElementById("quickBajaBtn"),
+      quickActivoBtn: document.getElementById("quickActivoBtn"),
+      deletePersonBtn: document.getElementById("deletePersonBtn"),
+      areaList: document.getElementById("areaList"),
+      oficinaList: document.getElementById("oficinaList")
+    };
+
+    const formFields = {
+      estado: document.getElementById("fieldEstado"),
+      responsable: document.getElementById("fieldResponsable"),
+      dni: document.getElementById("fieldDni"),
+      apellido: document.getElementById("fieldApellido"),
+      nombre: document.getElementById("fieldNombre"),
+      area: document.getElementById("fieldArea"),
+      oficina: document.getElementById("fieldOficina"),
+      jerarquia: document.getElementById("fieldJerarquia"),
+      observaciones: document.getElementById("fieldObservaciones"),
+      horario: document.getElementById("fieldHorario"),
+      lunes: document.getElementById("fieldLunes"),
+      martes: document.getElementById("fieldMartes"),
+      miercoles: document.getElementById("fieldMiercoles"),
+      jueves: document.getElementById("fieldJueves"),
+      viernes: document.getElementById("fieldViernes"),
+      descripcionAsistencia: document.getElementById("fieldDescripcionAsistencia"),
+      fechaAlta: document.getElementById("fieldFechaAlta"),
+      fechaBaja: document.getElementById("fieldFechaBaja")
+    };
+
+    function loadPeople() {
+      const embedded = structuredCloneSafe(EMBEDDED_DATA);
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem(META_KEY);
+        }
+      } catch (error) {
+        console.warn("No se pudo leer el guardado local.", error);
+      }
+      return embedded;
+    }
+
+    function structuredCloneSafe(value) {
+      if (typeof structuredClone === "function") return structuredClone(value);
+      return JSON.parse(JSON.stringify(value));
+    }
+
+    function saveLocal(message = "Cambios guardados en este iPhone.") {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(people));
+        localStorage.setItem(META_KEY, JSON.stringify({ savedAt: new Date().toISOString() }));
+        els.status.textContent = message + " " + formatDateTime(new Date());
+      } catch (error) {
+        els.status.textContent = "No se pudo guardar en el navegador. Descargá el Excel actualizado para conservar los cambios.";
+      }
+    }
+
+    function formatDateTime(date) {
+      return date.toLocaleString("es-AR", {
+        day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit"
+      });
+    }
+
+    function todayText() {
+      return new Date().toLocaleDateString("es-AR", {
+        day: "2-digit", month: "2-digit", year: "numeric"
+      });
+    }
+
+    function norm(value) {
+      return String(value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function cleanText(value) {
+      return String(value || "").trim();
+    }
+
+    function personName(person) {
+      return cleanText(person.nombreCompleto) || [person.apellido, person.nombre].filter(Boolean).join(" ").trim();
+    }
+
+    function normalizePerson(person) {
+      const out = {};
+      FIELD_KEYS.forEach(key => out[key] = cleanText(person[key]));
+      out.apellido = out.apellido.toUpperCase();
+      out.nombre = out.nombre.toUpperCase();
+      out.nombreCompleto = [out.apellido, out.nombre].filter(Boolean).join(" ").trim();
+      out.id = out.id || out.dni || "REG-" + Date.now();
+      out.estado = out.estado || "Activo";
+      out.responsable = out.responsable || "No";
+      out.vecesPorSemana = String(countAttendanceDays(out));
+      out.descripcionAsistencia = buildAttendanceDescription(out);
+      return out;
+    }
+
+    function countAttendanceDays(person) {
+      return DAY_FIELDS.reduce((total, [key]) => cleanText(person[key]) ? total + 1 : total, 0);
+    }
+
+    function sameScheduleValue(value) {
+      return cleanText(value)
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/\s+/g, " ")
+        .replace(/hs\.?/g, "")
+        .trim();
+    }
+
+    function buildAttendanceDescription(person) {
+      const entries = DAY_FIELDS
+        .map(([key, label]) => ({ label, value: cleanText(person[key]) }))
+        .filter(item => item.value);
+
+      const general = cleanText(person.horario);
+      const count = entries.length;
+
+      if (count === 0) {
+        return general
+          ? "Viene según horario general. Horario: " + general + "."
+          : "Sin días ni horario cargados.";
+      }
+
+      const veces = count === 1 ? "1 vez por semana" : count + " veces por semana";
+
+      if (general) {
+        return "Viene " + veces + ". Horario general: " + general + ".";
+      }
+
+      const uniqueSchedules = new Set(entries.map(item => sameScheduleValue(item.value)));
+      if (uniqueSchedules.size === 1) {
+        return "Viene " + veces + ". Horario: " + entries[0].value + ".";
+      }
+
+      const details = entries.map(item => item.label + ": " + item.value).join("; ");
+      return "Viene " + veces + ". Horarios: " + details + ".";
+    }
+
+    function updateAttendancePreview() {
+      if (!formFields.descripcionAsistencia) return;
+      const person = {
+        horario: formFields.horario.value,
+        lunes: formFields.lunes.value,
+        martes: formFields.martes.value,
+        miercoles: formFields.miercoles.value,
+        jueves: formFields.jueves.value,
+        viernes: formFields.viernes.value
+      };
+      formFields.descripcionAsistencia.value = buildAttendanceDescription(person);
+    }
+
+    function getFilteredPeople() {
+      const query = norm(els.search.value);
+      const estado = els.estado.value;
+      const area = els.area.value;
+
+      return people.filter(person => {
+        const haystack = norm([
+          person.estado, person.area, person.oficina, person.dni, person.apellido, person.nombre,
+          person.nombreCompleto, person.jerarquia, person.observaciones, person.horario, person.lunes,
+          person.martes, person.miercoles, person.jueves, person.viernes, person.descripcionAsistencia
+        ].join(" "));
+        const matchesSearch = !query || haystack.includes(query);
+        const matchesEstado = !estado || person.estado === estado;
+        const matchesArea = !area || person.area === area;
+        return matchesSearch && matchesEstado && matchesArea;
+      });
+    }
+
+    function badgeClass(estado) {
+      const value = norm(estado);
+      if (value === "activo") return "activo";
+      if (value === "baja") return "baja";
+      if (value === "licencia") return "licencia";
+      return "neutro";
+    }
+
+    function escapeHtml(value) {
+      return String(value || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function render() {
+      people = people.map(normalizePerson);
+      populateLists();
+      renderStats();
+      renderRows();
+      renderCards();
+      renderStatus();
+    }
+
+    function renderStats() {
+      const total = people.length;
+      const activos = people.filter(p => p.estado === "Activo").length;
+      const bajas = people.filter(p => p.estado === "Baja").length;
+      const licencias = people.filter(p => p.estado === "Licencia").length;
+
+      els.total.textContent = total;
+      els.activos.textContent = activos;
+      els.bajas.textContent = bajas;
+      els.licencias.textContent = licencias;
+    }
+
+    function renderRows() {
+      const rows = getFilteredPeople();
+      els.tableBody.innerHTML = rows.map(person => `
+        <tr>
+          <td><span class="badge ${badgeClass(person.estado)}">${escapeHtml(person.estado || "Sin estado")}</span></td>
+          <td><strong>${escapeHtml(personName(person))}</strong></td>
+          <td>${escapeHtml(person.dni)}</td>
+          <td>
+            <strong>${escapeHtml(person.area)}</strong><br>
+            <span>${escapeHtml(person.oficina)}</span>
+          </td>
+          <td>${escapeHtml(person.jerarquia)}</td>
+          <td class="assist-desc">${escapeHtml(person.descripcionAsistencia)}</td>
+          <td>${actionButtons(person)}</td>
+        </tr>
+      `).join("");
+      els.empty.hidden = rows.length > 0;
+    }
+
+    function renderCards() {
+      const rows = getFilteredPeople();
+      els.cards.innerHTML = rows.map(person => `
+        <article class="person-card">
+          <h3>${escapeHtml(personName(person))}</h3>
+          <span class="badge ${badgeClass(person.estado)}">${escapeHtml(person.estado || "Sin estado")}</span>
+          <div class="meta">
+            <div><b>DNI:</b> ${escapeHtml(person.dni)}</div>
+            <div><b>Área:</b> ${escapeHtml(person.area)}</div>
+            <div><b>Oficina:</b> ${escapeHtml(person.oficina)}</div>
+            <div><b>Jerarquía:</b> ${escapeHtml(person.jerarquia)}</div>
+            <div class="assist-desc"><b>Descripción:</b> ${escapeHtml(person.descripcionAsistencia)}</div>
+            ${person.fechaBaja ? `<div><b>Fecha baja:</b> ${escapeHtml(person.fechaBaja)}</div>` : ""}
+            ${person.observaciones ? `<div><b>Obs.:</b> ${escapeHtml(person.observaciones)}</div>` : ""}
+          </div>
+          ${actionButtons(person)}
+        </article>
+      `).join("");
+    }
+
+    function actionButtons(person) {
+      const id = escapeHtml(person.id);
+      const bajaBtn = person.estado === "Baja"
+        ? `<button class="secondary" data-action="activate" data-id="${id}">Reactivar</button>`
+        : `<button class="warn" data-action="baja" data-id="${id}">Baja</button>`;
+      return `
+        <div class="actions">
+          <button data-action="edit" data-id="${id}">Editar</button>
+          ${bajaBtn}
+        </div>
+      `;
+    }
+
+    function renderStatus() {
+      try {
+        const meta = JSON.parse(localStorage.getItem(META_KEY) || "{}");
+        if (meta.savedAt) {
+          els.status.textContent = "Último guardado en este iPhone: " + formatDateTime(new Date(meta.savedAt));
+          return;
+        }
+      } catch (error) {}
+      els.status.textContent = "Mostrando el Excel incorporado: " + people.length + " personas. Todavía no hiciste cambios locales.";
+    }
+
+    function populateLists() {
+      const areas = uniqueSorted(people.map(p => p.area));
+      const oficinas = uniqueSorted(people.map(p => p.oficina));
+
+      const selectedArea = els.area.value;
+      els.area.innerHTML = `<option value="">Todas las áreas</option>` + areas.map(value =>
+        `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`
+      ).join("");
+      els.area.value = areas.includes(selectedArea) ? selectedArea : "";
+
+      els.areaList.innerHTML = areas.map(value => `<option value="${escapeHtml(value)}"></option>`).join("");
+      els.oficinaList.innerHTML = oficinas.map(value => `<option value="${escapeHtml(value)}"></option>`).join("");
+    }
+
+    function uniqueSorted(values) {
+      return [...new Set(values.map(cleanText).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, "es"));
+    }
+
+    function openModal(person = null) {
+      editingId = person ? person.id : null;
+      els.modalTitle.textContent = person ? "Editar persona" : "Agregar persona";
+      setFormValues(person || {});
+      els.deletePersonBtn.style.display = person ? "" : "none";
+      els.quickBajaBtn.style.display = person ? "" : "none";
+      els.quickActivoBtn.style.display = person ? "" : "none";
+      els.modal.classList.add("open");
+      setTimeout(() => formFields.apellido.focus(), 100);
+    }
+
+    function closeModal() {
+      editingId = null;
+      els.modal.classList.remove("open");
+      els.form.reset();
+    }
+
+    function setFormValues(person) {
+      formFields.estado.value = person.estado || "Activo";
+      formFields.responsable.value = person.responsable || "No";
+      formFields.dni.value = person.dni || "";
+      formFields.apellido.value = person.apellido || "";
+      formFields.nombre.value = person.nombre || "";
+      formFields.area.value = person.area || "";
+      formFields.oficina.value = person.oficina || "";
+      formFields.jerarquia.value = person.jerarquia || "";
+      formFields.observaciones.value = person.observaciones || "";
+      formFields.horario.value = person.horario || "";
+      formFields.lunes.value = person.lunes || "";
+      formFields.martes.value = person.martes || "";
+      formFields.miercoles.value = person.miercoles || "";
+      formFields.jueves.value = person.jueves || "";
+      formFields.viernes.value = person.viernes || "";
+      formFields.descripcionAsistencia.value = person.descripcionAsistencia || buildAttendanceDescription(person);
+      formFields.fechaAlta.value = person.fechaAlta || "";
+      formFields.fechaBaja.value = person.fechaBaja || "";
+      updateAttendancePreview();
+    }
+
+    function getFormPerson() {
+      const existing = editingId ? people.find(p => p.id === editingId) || {} : {};
+      const person = {
+        ...existing,
+        estado: formFields.estado.value,
+        responsable: formFields.responsable.value,
+        dni: cleanText(formFields.dni.value),
+        apellido: cleanText(formFields.apellido.value).toUpperCase(),
+        nombre: cleanText(formFields.nombre.value).toUpperCase(),
+        area: cleanText(formFields.area.value),
+        oficina: cleanText(formFields.oficina.value),
+        jerarquia: cleanText(formFields.jerarquia.value),
+        observaciones: cleanText(formFields.observaciones.value),
+        horario: cleanText(formFields.horario.value),
+        lunes: cleanText(formFields.lunes.value),
+        martes: cleanText(formFields.martes.value),
+        miercoles: cleanText(formFields.miercoles.value),
+        jueves: cleanText(formFields.jueves.value),
+        viernes: cleanText(formFields.viernes.value),
+        vecesPorSemana: "",
+        descripcionAsistencia: "",
+        fechaAlta: cleanText(formFields.fechaAlta.value),
+        fechaBaja: cleanText(formFields.fechaBaja.value),
+        ultimaActualizacion: todayText()
+      };
+      person.nombreCompleto = [person.apellido, person.nombre].filter(Boolean).join(" ").trim();
+      person.id = existing.id || person.dni || "REG-" + Date.now();
+      return normalizePerson(person);
+    }
+
+    function upsertPerson(person) {
+      const index = people.findIndex(p => p.id === person.id);
+      if (index >= 0) {
+        people[index] = person;
+      } else {
+        if (person.dni && people.some(p => p.dni === person.dni)) {
+          const ok = confirm("Ya existe una persona con ese DNI. ¿Querés cargarla igual?");
+          if (!ok) return false;
+        }
+        people.push(person);
+      }
+      saveLocal();
+      render();
+      return true;
+    }
+
+    function markStatus(id, status) {
+      const person = people.find(p => p.id === id);
+      if (!person) return;
+      person.estado = status;
+      person.ultimaActualizacion = todayText();
+      if (status === "Baja") {
+        person.fechaBaja = person.fechaBaja || todayText();
+      }
+      if (status === "Activo") {
+        person.fechaBaja = "";
+      }
+      saveLocal(status === "Baja" ? "Persona marcada como baja." : "Persona reactivada.");
+      render();
+    }
+
+    function deletePerson(id) {
+      const person = people.find(p => p.id === id);
+      if (!person) return;
+      const ok = confirm("¿Eliminar definitivamente a " + personName(person) + "?");
+      if (!ok) return;
+      people = people.filter(p => p.id !== id);
+      saveLocal("Registro eliminado.");
+      closeModal();
+      render();
+    }
+
+    function resetToEmbedded() {
+      const ok = confirm("Esto borra los cambios guardados en este iPhone y vuelve al Excel incorporado. ¿Continuar?");
+      if (!ok) return;
+      people = structuredCloneSafe(EMBEDDED_DATA);
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(META_KEY);
+      render();
+      els.status.textContent = "Restaurado al Excel incorporado.";
+    }
+
+    function rowsForExport() {
+      return [
+        HEADER_LABELS,
+        ...people.map(person => FIELD_KEYS.map(key => person[key] || ""))
+      ];
+    }
+
+    function exportXlsx() {
+      const rows = rowsForExport();
+      const xlsxBytes = buildXlsx(rows);
+      const blob = new Blob([xlsxBytes], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Personal_Civil_Seleccion_Ingreso_actualizado.xlsx";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+
+    function xmlEscape(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&apos;");
+    }
+
+    function columnName(index) {
+      let name = "";
+      let n = index + 1;
+      while (n > 0) {
+        const mod = (n - 1) % 26;
+        name = String.fromCharCode(65 + mod) + name;
+        n = Math.floor((n - mod) / 26);
+      }
+      return name;
+    }
+
+    function buildSheetXml(rows) {
+      const sheetData = rows.map((row, rIdx) => {
+        const cells = row.map((value, cIdx) => {
+          const ref = columnName(cIdx) + (rIdx + 1);
+          return `<c r="${ref}" t="inlineStr"><is><t>${xmlEscape(value)}</t></is></c>`;
+        }).join("");
+        return `<row r="${rIdx + 1}">${cells}</row>`;
+      }).join("");
+
+      const cols = HEADER_LABELS.map((_, idx) => {
+        const width = idx === 18 ? 44 : idx === 8 ? 28 : idx >= 12 && idx <= 16 ? 18 : 16;
+        return `<col min="${idx + 1}" max="${idx + 1}" width="${width}" customWidth="1"/>`;
+      }).join("");
+
+      const lastColumn = columnName(Math.max(HEADER_LABELS.length - 1, 0));
+
+      return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>
+  <cols>${cols}</cols>
+  <sheetData>${sheetData}</sheetData>
+  <autoFilter ref="A1:${lastColumn}${rows.length}"/>
+</worksheet>`;
+    }
+
+    function buildXlsx(rows) {
+      const now = new Date().toISOString();
+      const files = [
+        {
+          name: "[Content_Types].xml",
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+  <Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>
+  <Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>
+</Types>`
+        },
+        {
+          name: "_rels/.rels",
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/>
+</Relationships>`
+        },
+        {
+          name: "xl/workbook.xml",
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets><sheet name="Personal" sheetId="1" r:id="rId1"/></sheets>
+</workbook>`
+        },
+        {
+          name: "xl/_rels/workbook.xml.rels",
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`
+        },
+        {
+          name: "xl/worksheets/sheet1.xml",
+          content: buildSheetXml(rows)
+        },
+        {
+          name: "xl/styles.xml",
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <fonts count="1"><font><sz val="11"/><name val="Arial"/></font></fonts>
+  <fills count="1"><fill><patternFill patternType="none"/></fill></fills>
+  <borders count="1"><border/></borders>
+  <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+  <cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs>
+</styleSheet>`
+        },
+        {
+          name: "docProps/core.xml",
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <dc:title>Personal Civil Selección e Ingreso</dc:title>
+  <dc:creator>Personal Civil iPhone</dc:creator>
+  <dcterms:created xsi:type="dcterms:W3CDTF">${now}</dcterms:created>
+  <dcterms:modified xsi:type="dcterms:W3CDTF">${now}</dcterms:modified>
+</cp:coreProperties>`
+        },
+        {
+          name: "docProps/app.xml",
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">
+  <Application>Personal Civil iPhone</Application>
+</Properties>`
+        }
+      ];
+      return createZip(files);
+    }
+
+    function createZip(files) {
+      const encoder = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      files.forEach(file => {
+        const nameBytes = encoder.encode(file.name);
+        const dataBytes = encoder.encode(file.content);
+        const crc = crc32(dataBytes);
+        const localHeader = new Uint8Array(30 + nameBytes.length);
+        const localView = new DataView(localHeader.buffer);
+        localView.setUint32(0, 0x04034b50, true);
+        localView.setUint16(4, 20, true);
+        localView.setUint16(6, 0, true);
+        localView.setUint16(8, 0, true);
+        localView.setUint16(10, 0, true);
+        localView.setUint16(12, 0, true);
+        localView.setUint32(14, crc, true);
+        localView.setUint32(18, dataBytes.length, true);
+        localView.setUint32(22, dataBytes.length, true);
+        localView.setUint16(26, nameBytes.length, true);
+        localView.setUint16(28, 0, true);
+        localHeader.set(nameBytes, 30);
+
+        localParts.push(localHeader, dataBytes);
+
+        const centralHeader = new Uint8Array(46 + nameBytes.length);
+        const centralView = new DataView(centralHeader.buffer);
+        centralView.setUint32(0, 0x02014b50, true);
+        centralView.setUint16(4, 20, true);
+        centralView.setUint16(6, 20, true);
+        centralView.setUint16(8, 0, true);
+        centralView.setUint16(10, 0, true);
+        centralView.setUint16(12, 0, true);
+        centralView.setUint16(14, 0, true);
+        centralView.setUint32(16, crc, true);
+        centralView.setUint32(20, dataBytes.length, true);
+        centralView.setUint32(24, dataBytes.length, true);
+        centralView.setUint16(28, nameBytes.length, true);
+        centralView.setUint16(30, 0, true);
+        centralView.setUint16(32, 0, true);
+        centralView.setUint16(34, 0, true);
+        centralView.setUint16(36, 0, true);
+        centralView.setUint32(38, 0, true);
+        centralView.setUint32(42, offset, true);
+        centralHeader.set(nameBytes, 46);
+        centralParts.push(centralHeader);
+
+        offset += localHeader.length + dataBytes.length;
+      });
+
+      const centralSize = centralParts.reduce((sum, part) => sum + part.length, 0);
+      const end = new Uint8Array(22);
+      const endView = new DataView(end.buffer);
+      endView.setUint32(0, 0x06054b50, true);
+      endView.setUint16(8, files.length, true);
+      endView.setUint16(10, files.length, true);
+      endView.setUint32(12, centralSize, true);
+      endView.setUint32(16, offset, true);
+
+      return concatUint8([...localParts, ...centralParts, end]);
+    }
+
+    function concatUint8(parts) {
+      const total = parts.reduce((sum, part) => sum + part.length, 0);
+      const result = new Uint8Array(total);
+      let position = 0;
+      parts.forEach(part => {
+        result.set(part, position);
+        position += part.length;
+      });
+      return result;
+    }
+
+    function crc32(data) {
+      let crc = -1;
+      for (let i = 0; i < data.length; i++) {
+        crc = (crc >>> 8) ^ CRC_TABLE[(crc ^ data[i]) & 0xff];
+      }
+      return (crc ^ -1) >>> 0;
+    }
+
+    const CRC_TABLE = (() => {
+      const table = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) {
+          c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+        }
+        table[i] = c >>> 0;
+      }
+      return table;
+    })();
+
+    document.addEventListener("click", event => {
+      const button = event.target.closest("button");
+      if (!button) return;
+
+      const action = button.dataset.action;
+      const id = button.dataset.id;
+
+      if (action === "edit") {
+        const person = people.find(p => p.id === id);
+        if (person) openModal(person);
+      }
+
+      if (action === "baja") markStatus(id, "Baja");
+      if (action === "activate") markStatus(id, "Activo");
+    });
+
+    els.addBtn.addEventListener("click", () => openModal());
+    els.closeModalBtn.addEventListener("click", closeModal);
+    els.modal.addEventListener("click", event => {
+      if (event.target === els.modal) closeModal();
+    });
+
+    els.form.addEventListener("submit", event => {
+      event.preventDefault();
+      const person = getFormPerson();
+      if (upsertPerson(person)) closeModal();
+    });
+
+    els.quickBajaBtn.addEventListener("click", () => {
+      if (!editingId) return;
+      markStatus(editingId, "Baja");
+      const person = people.find(p => p.id === editingId);
+      if (person) setFormValues(person);
+    });
+
+    els.quickActivoBtn.addEventListener("click", () => {
+      if (!editingId) return;
+      markStatus(editingId, "Activo");
+      const person = people.find(p => p.id === editingId);
+      if (person) setFormValues(person);
+    });
+
+    els.deletePersonBtn.addEventListener("click", () => {
+      if (editingId) deletePerson(editingId);
+    });
+
+    els.search.addEventListener("input", render);
+    els.estado.addEventListener("change", render);
+    els.area.addEventListener("change", render);
+    els.exportBtn.addEventListener("click", exportXlsx);
+    els.printBtn.addEventListener("click", () => window.print());
+    els.resetBtn.addEventListener("click", resetToEmbedded);
+
+    [formFields.horario, formFields.lunes, formFields.martes, formFields.miercoles, formFields.jueves, formFields.viernes]
+      .forEach(field => field.addEventListener("input", updateAttendancePreview));
+
+    render();
+  </script>
+</body>
+</html>
